@@ -33,13 +33,12 @@ public final class MapRenderer implements Drawable {
 
     private static final Color GRID = new Color(200, 200, 200);
     private static final Color LARGE_OBJECT_FILL = new Color(128, 128, 128, 60);
-    /** Thickness of the neutral grid lines in pixels. */
-    private static final int GRID_WIDTH = 1;
     /**
-     * Thickness of the terrain colored tile outlines in pixels. A line at pixel coordinate c covers pixels
-     * c to c + width - 1 (grid and terrain lines alike), so the outer lines lie fully inside the map's
-     * pixel area, which is sized for the thicker terrain lines.
+     * Thickness of the neutral grid lines in pixels. The grid line at pixel coordinate c covers pixels c to
+     * c + GRID_WIDTH - 1, so the lines on the bottom and right map boundary lie inside the map's pixel area.
      */
+    private static final int GRID_WIDTH = 1;
+    /** Thickness of the terrain object outlines in pixels; they are drawn inside the tiles, next to the grid. */
     private static final int TERRAIN_WIDTH = 2;
     private static final Color WALL_EDGE = Color.MAGENTA;
     private static final Color DOOR_EDGE = Color.BLUE;
@@ -79,11 +78,11 @@ public final class MapRenderer implements Drawable {
     }
 
     public int pixelWidth() {
-        return map.width() * tileSize + TERRAIN_WIDTH;
+        return map.width() * tileSize + GRID_WIDTH;
     }
 
     public int pixelHeight() {
-        return map.height() * tileSize + TERRAIN_WIDTH;
+        return map.height() * tileSize + GRID_WIDTH;
     }
 
     /** The tile under a pixel, if any. */
@@ -172,30 +171,86 @@ public final class MapRenderer implements Drawable {
                 }
             }
         }
-        g.setColor(LARGE_OBJECT_FILL);
-        for (int y = 0; y < map.height(); y++) {
-            for (int x = 0; x < map.width(); x++) {
-                if (map.terrain(new Point(x, y)) == Terrain.LARGE_OBJECT) {
-                    g.fillRect(x * tileSize, y * tileSize, tileSize, tileSize);
-                }
-            }
-        }
         for (int y = 0; y < map.height(); y++) {
             for (int x = 0; x < map.width(); x++) {
                 val p = new Point(x, y);
-                val terrain = map.terrain(p);
-                if (terrain.color == null) {
-                    continue;
+                if (map.terrain(p) == Terrain.LARGE_OBJECT) {
+                    fillLargeObject(g, p);
                 }
-                g.setColor(terrain.color);
-                for (val side : Direction.CARDINALS) {
-                    val neighbour = p.step(side);
-                    if (!map.inBounds(neighbour) || map.terrain(neighbour) != terrain) {
-                        drawLine(g, p, side, TERRAIN_WIDTH);
-                    }
+                if (map.terrain(p).color != null) {
+                    drawObjectOutline(g, p);
                 }
             }
         }
+    }
+
+    /**
+     * Fills a large object tile, including the grid lines it shares with other tiles of the same object
+     * (which are not drawn), so the object looks like one solid area.
+     */
+    private void fillLargeObject(Graphics2D g, Point p) {
+        g.setColor(LARGE_OBJECT_FILL);
+        int from = GRID_WIDTH;
+        int to = tileSize - 1;
+        val n = sameTerrain(p, Direction.N);
+        val w = sameTerrain(p, Direction.W);
+        fillLocal(g, p, w ? 0 : from, n ? 0 : from, to, to);
+    }
+
+    /**
+     * Draws the part of the object outline that lies in tile p: a {@link #TERRAIN_WIDTH} px band just inside
+     * the tile along every side where the neighbouring tile has other terrain (or is off the map). The grid
+     * line itself stays neutral, so the outlines of two touching objects never overlap. Along the outline the
+     * band also covers the grid lines inside the object, and inner (concave) corners are filled, so the
+     * outline of a multi-tile object is one continuous line.
+     * Pixel coordinates are local to the tile: 0 is the tile's own grid line, 1 to tileSize - 1 its inside.
+     */
+    private void drawObjectOutline(Graphics2D g, Point p) {
+        g.setColor(map.terrain(p).color);
+        int b = TERRAIN_WIDTH;
+        int last = tileSize - 1;
+        val n = sameTerrain(p, Direction.N);
+        val e = sameTerrain(p, Direction.E);
+        val s = sameTerrain(p, Direction.S);
+        val w = sameTerrain(p, Direction.W);
+        int startX = w ? 0 : 1;
+        int startY = n ? 0 : 1;
+        if (!n) {
+            fillLocal(g, p, startX, 1, last, b);
+        }
+        if (!s) {
+            fillLocal(g, p, startX, last - b + 1, last, last);
+        }
+        if (!w) {
+            fillLocal(g, p, 1, startY, b, last);
+        }
+        if (!e) {
+            fillLocal(g, p, last - b + 1, startY, last, last);
+        }
+        // concave corners: both sides continue, the diagonal neighbour does not
+        if (n && w && !sameTerrain(p, Direction.NW)) {
+            fillLocal(g, p, 0, 0, b, b);
+        }
+        if (n && e && !sameTerrain(p, Direction.NE)) {
+            fillLocal(g, p, last - b + 1, 0, last, b);
+        }
+        if (s && w && !sameTerrain(p, Direction.SW)) {
+            fillLocal(g, p, 0, last - b + 1, b, last);
+        }
+        if (s && e && !sameTerrain(p, Direction.SE)) {
+            fillLocal(g, p, last - b + 1, last - b + 1, last, last);
+        }
+    }
+
+    /** Whether the neighbour of p in direction d is on the map and has the same terrain as p. */
+    private boolean sameTerrain(Point p, Direction d) {
+        val neighbour = p.step(d);
+        return map.inBounds(neighbour) && map.terrain(neighbour) == map.terrain(p);
+    }
+
+    /** Fills the pixels from (x1, y1) to (x2, y2), both inclusive, in coordinates local to tile p. */
+    private void fillLocal(Graphics2D g, Point p, int x1, int y1, int x2, int y2) {
+        g.fillRect(p.x() * tileSize + x1, p.y() * tileSize + y1, x2 - x1 + 1, y2 - y1 + 1);
     }
 
     /** Whether the border between two tiles lies inside a large object (both tiles on the map and large objects). */
@@ -228,8 +283,8 @@ public final class MapRenderer implements Drawable {
         }
         g.setColor(REACHABLE);
         for (val p : reachable.keySet()) {
-            g.fillRect(p.x() * tileSize + TERRAIN_WIDTH, p.y() * tileSize + TERRAIN_WIDTH,
-                    tileSize - TERRAIN_WIDTH, tileSize - TERRAIN_WIDTH);
+            g.fillRect(p.x() * tileSize + GRID_WIDTH, p.y() * tileSize + GRID_WIDTH,
+                    tileSize - GRID_WIDTH, tileSize - GRID_WIDTH);
         }
     }
 
@@ -322,7 +377,7 @@ public final class MapRenderer implements Drawable {
         g.setColor(HOVER);
         if (hoverTiles != null) {
             for (val tile : hoverTiles) {
-                g.fillRect(tile.x() * tileSize, tile.y() * tileSize, tileSize + TERRAIN_WIDTH, tileSize + TERRAIN_WIDTH);
+                g.fillRect(tile.x() * tileSize, tile.y() * tileSize, tileSize + GRID_WIDTH, tileSize + GRID_WIDTH);
             }
         }
         if (hoverSides != null) {
@@ -341,7 +396,7 @@ public final class MapRenderer implements Drawable {
                 g.setStroke(new BasicStroke(HOVER_EDGE_WIDTH, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
                 g.drawRect(left, top, w, h);
             } else {
-                g.fillRect(left, top, w + TERRAIN_WIDTH, h + TERRAIN_WIDTH);
+                g.fillRect(left, top, w + GRID_WIDTH, h + GRID_WIDTH);
             }
         }
     }
