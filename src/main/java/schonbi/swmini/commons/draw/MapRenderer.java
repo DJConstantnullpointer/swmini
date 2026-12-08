@@ -31,6 +31,14 @@ public final class MapRenderer implements Drawable {
     public record TileSide(Point tile, Direction side) {}
 
     private static final Color GRID = new Color(200, 200, 200);
+    /** Thickness of the neutral grid lines in pixels. */
+    private static final int GRID_WIDTH = 1;
+    /**
+     * Thickness of the terrain colored tile outlines in pixels. A line at pixel coordinate c covers pixels
+     * c to c + width - 1 (grid and terrain lines alike), so the outer lines lie fully inside the map's
+     * pixel area, which is sized for the thicker terrain lines.
+     */
+    private static final int TERRAIN_WIDTH = 2;
     private static final Color WALL_EDGE = Color.MAGENTA;
     private static final Color DOOR_EDGE = Color.BLUE;
     private static final Color REACHABLE = new Color(0, 120, 255, 70);
@@ -69,11 +77,11 @@ public final class MapRenderer implements Drawable {
     }
 
     public int pixelWidth() {
-        return map.width() * tileSize + 1;
+        return map.width() * tileSize + TERRAIN_WIDTH;
     }
 
     public int pixelHeight() {
-        return map.height() * tileSize + 1;
+        return map.height() * tileSize + TERRAIN_WIDTH;
     }
 
     /** The tile under a pixel, if any. */
@@ -140,19 +148,17 @@ public final class MapRenderer implements Drawable {
     }
 
     /**
-     * Tiles are not filled: every tile gets a neutral 1 px grid line, and tiles with a marked terrain
-     * have their grid line drawn over in the terrain color, so each tile is recognizable by its edges.
-     * Grid lines are shared, so where two marked tiles meet the one drawn later wins. Drawn without antialiasing
-     * so the lines stay crisp single pixels.
+     * Tiles are not filled: every tile gets a neutral {@link #GRID_WIDTH} px grid line, and tiles with a marked
+     * terrain have their grid line drawn over in the terrain color ({@link #TERRAIN_WIDTH} px), so each tile
+     * is recognizable by its edges.
+     * Grid lines are shared, so where two marked tiles meet the one drawn later wins. Drawn as filled pixel
+     * rectangles so the lines stay crisp.
      */
     private void drawTiles(Graphics2D g) {
-        val antialiasing = g.getRenderingHint(RenderingHints.KEY_ANTIALIASING);
-        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF);
-        g.setStroke(new BasicStroke(1f));
         g.setColor(GRID);
         for (int y = 0; y < map.height(); y++) {
             for (int x = 0; x < map.width(); x++) {
-                g.drawRect(x * tileSize, y * tileSize, tileSize, tileSize);
+                drawOutline(g, x, y, GRID_WIDTH);
             }
         }
         for (int y = 0; y < map.height(); y++) {
@@ -162,10 +168,20 @@ public final class MapRenderer implements Drawable {
                     continue;
                 }
                 g.setColor(color);
-                g.drawRect(x * tileSize, y * tileSize, tileSize, tileSize);
+                drawOutline(g, x, y, TERRAIN_WIDTH);
             }
         }
-        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, antialiasing);
+    }
+
+    /** The four lines around a tile, each {@code width} pixels thick, in the current color. */
+    private void drawOutline(Graphics2D g, int x, int y, int width) {
+        int left = x * tileSize;
+        int top = y * tileSize;
+        int length = tileSize + width;
+        g.fillRect(left, top, length, width);
+        g.fillRect(left, top + tileSize, length, width);
+        g.fillRect(left, top, width, length);
+        g.fillRect(left + tileSize, top, width, length);
     }
 
     private void drawReachable(Graphics2D g) {
@@ -174,7 +190,8 @@ public final class MapRenderer implements Drawable {
         }
         g.setColor(REACHABLE);
         for (val p : reachable.keySet()) {
-            g.fillRect(p.x() * tileSize + 1, p.y() * tileSize + 1, tileSize - 1, tileSize - 1);
+            g.fillRect(p.x() * tileSize + TERRAIN_WIDTH, p.y() * tileSize + TERRAIN_WIDTH,
+                    tileSize - TERRAIN_WIDTH, tileSize - TERRAIN_WIDTH);
         }
     }
 
@@ -253,7 +270,7 @@ public final class MapRenderer implements Drawable {
         g.setColor(HOVER);
         if (hoverTiles != null) {
             for (val tile : hoverTiles) {
-                g.fillRect(tile.x() * tileSize, tile.y() * tileSize, tileSize + 1, tileSize + 1);
+                g.fillRect(tile.x() * tileSize, tile.y() * tileSize, tileSize + TERRAIN_WIDTH, tileSize + TERRAIN_WIDTH);
             }
         }
         if (hoverSides != null) {
@@ -272,7 +289,7 @@ public final class MapRenderer implements Drawable {
                 g.setStroke(new BasicStroke(HOVER_EDGE_WIDTH, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
                 g.drawRect(left, top, w, h);
             } else {
-                g.fillRect(left, top, w + 1, h + 1);
+                g.fillRect(left, top, w + TERRAIN_WIDTH, h + TERRAIN_WIDTH);
             }
         }
     }
