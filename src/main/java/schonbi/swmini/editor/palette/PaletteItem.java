@@ -8,6 +8,7 @@ import schonbi.swmini.commons.map.Edge;
 import schonbi.swmini.commons.map.GameMap;
 import schonbi.swmini.commons.map.Point;
 import schonbi.swmini.commons.map.Terrain;
+import schonbi.swmini.commons.map.TileLine;
 import schonbi.swmini.commons.map.TileRect;
 
 import java.awt.BasicStroke;
@@ -74,6 +75,62 @@ public enum PaletteItem {
             case EDGE -> setEdge(map, target, edge);
             case ERASER -> target.isBorder() ? setEdge(map, target, Edge.NONE) : setTerrain(map, target, Terrain.FREE);
         };
+    }
+
+    /**
+     * What a straight line dragged from one pixel to another would change. Where the line starts decides
+     * what it is made of, the same way as for {@link #targetAt}: if that is a tile, the line runs through
+     * the tiles from the start tile to the tile at the end pixel; if it is a border (border items, or the
+     * eraser started next to a border), the line runs along one grid line from the grid corner nearest
+     * the start to the corner nearest the end, horizontally or vertically, whichever is the longer way.
+     */
+    public List<EditTarget> lineTargets(MapRenderer renderer, int px1, int py1, int px2, int py2) {
+        val start = targetAt(renderer, px1, py1);
+        if (start.isEmpty()) {
+            return List.of();
+        }
+        if (start.get().isBorder()) {
+            return gridLine(renderer.nearestCorner(px1, py1), renderer.nearestCorner(px2, py2));
+        }
+        return TileLine.between(start.get().tile(), renderer.nearestTile(px2, py2)).stream()
+                .map(EditTarget::tile)
+                .toList();
+    }
+
+    /**
+     * The borders along a horizontal or vertical grid line between two grid corners. The line keeps the
+     * start corner's row (horizontal) or column (vertical); the end only decides direction and length.
+     */
+    static List<EditTarget> gridLine(Point from, Point to) {
+        List<EditTarget> targets = new ArrayList<>();
+        if (Math.abs(to.x() - from.x()) >= Math.abs(to.y() - from.y())) {
+            int y = from.y();
+            for (int x = Math.min(from.x(), to.x()); x < Math.max(from.x(), to.x()); x++) {
+                // corner row y is the top of tile row y, or the bottom of the last row
+                targets.add(y > 0 ? new EditTarget(new Point(x, y - 1), Direction.S)
+                        : new EditTarget(new Point(x, 0), Direction.N));
+            }
+        } else {
+            int x = from.x();
+            for (int y = Math.min(from.y(), to.y()); y < Math.max(from.y(), to.y()); y++) {
+                targets.add(x > 0 ? new EditTarget(new Point(x - 1, y), Direction.E)
+                        : new EditTarget(new Point(0, y), Direction.W));
+            }
+        }
+        return targets;
+    }
+
+    /**
+     * Applies this item to every target, e.g. from {@link #lineTargets}.
+     *
+     * @return true if the map changed
+     */
+    public boolean applyAll(GameMap map, List<EditTarget> targets) {
+        boolean changed = false;
+        for (val target : targets) {
+            changed |= apply(map, target);
+        }
+        return changed;
     }
 
     /**

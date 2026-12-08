@@ -16,6 +16,7 @@ import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
+import java.util.Collection;
 import java.util.Map;
 import java.util.Optional;
 
@@ -50,12 +51,12 @@ public final class MapRenderer implements Drawable {
     /** Tile to mark (e.g. the selected start), or null for none. */
     @Setter
     private Point marker;
-    /** Tile to highlight as a drop preview, or null for none. */
+    /** Tiles to highlight as an edit preview, or null for none. */
     @Setter
-    private Point hoverTile;
-    /** Border to highlight as a drop preview, or null for none. */
+    private Collection<Point> hoverTiles;
+    /** Borders to highlight as an edit preview, or null for none. */
     @Setter
-    private TileSide hoverSide;
+    private Collection<TileSide> hoverSides;
     /** Rectangle of tiles to highlight as a preview, or null for none. */
     @Setter
     private TileRect hoverArea;
@@ -79,6 +80,21 @@ public final class MapRenderer implements Drawable {
     public Optional<Point> tileAt(int px, int py) {
         val p = new Point(Math.floorDiv(px, tileSize), Math.floorDiv(py, tileSize));
         return map.inBounds(p) ? Optional.of(p) : Optional.empty();
+    }
+
+    /** The tile under a pixel, or the nearest tile at the map border if the pixel is outside the map. */
+    public Point nearestTile(int px, int py) {
+        return new Point(Math.clamp(Math.floorDiv(px, tileSize), 0, map.width() - 1),
+                Math.clamp(Math.floorDiv(py, tileSize), 0, map.height() - 1));
+    }
+
+    /**
+     * The grid corner closest to a pixel, as a corner coordinate: corner (x, y) is the top left corner of
+     * tile (x, y), so x is in [0, width] and y in [0, height].
+     */
+    public Point nearestCorner(int px, int py) {
+        return new Point(Math.clamp(Math.round((float) px / tileSize), 0, map.width()),
+                Math.clamp(Math.round((float) py / tileSize), 0, map.height()));
     }
 
     /** The tile border closest to a pixel, if the pixel is near enough (default pick distance) to one. */
@@ -235,13 +251,17 @@ public final class MapRenderer implements Drawable {
 
     private void drawHover(Graphics2D g) {
         g.setColor(HOVER);
-        if (hoverTile != null) {
-            g.fillRect(hoverTile.x() * tileSize, hoverTile.y() * tileSize, tileSize + 1, tileSize + 1);
+        if (hoverTiles != null) {
+            for (val tile : hoverTiles) {
+                g.fillRect(tile.x() * tileSize, tile.y() * tileSize, tileSize + 1, tileSize + 1);
+            }
         }
-        if (hoverSide != null) {
-            val l = borderLine(hoverSide.tile(), hoverSide.side());
+        if (hoverSides != null) {
             g.setStroke(new BasicStroke(HOVER_EDGE_WIDTH, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-            g.drawLine(l[0], l[1], l[2], l[3]);
+            for (val hoverSide : hoverSides) {
+                val l = borderLine(hoverSide.tile(), hoverSide.side());
+                g.drawLine(l[0], l[1], l[2], l[3]);
+            }
         }
         if (hoverArea != null) {
             int left = hoverArea.minX() * tileSize;

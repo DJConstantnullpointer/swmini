@@ -11,6 +11,8 @@ public enum Tool {
     DRAG_AND_DROP("Drag & drop", "Drag an element onto the map."),
     /** Select an item, then paint with it by dragging the mouse over the map. */
     DRAW("Draw", "Select an element, then drag over the map."),
+    /** Select an item, then drag a straight line: tile items along tiles, border items along a grid line. */
+    LINE("Line", "Select an element, then drag a line."),
     /** Select an item, then drag a rectangle on the map: tile items fill it, border items outline it. */
     RECTANGLE("Rectangle", "Select an element, then drag a rectangle.");
 

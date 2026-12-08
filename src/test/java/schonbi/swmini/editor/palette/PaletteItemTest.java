@@ -132,6 +132,67 @@ class PaletteItemTest {
     }
 
     @Test
+    void tileLine() {
+        val renderer = new MapRenderer(new GameMap(5, 5), TILE);
+        val targets = PaletteItem.PITFALL.lineTargets(renderer, TILE / 2, TILE / 2, 2 * TILE + TILE / 2, TILE / 2);
+        assertEquals(List.of(EditTarget.tile(new Point(0, 0)), EditTarget.tile(new Point(1, 0)),
+                EditTarget.tile(new Point(2, 0))), targets);
+        // end outside the map is clamped to the last tile
+        assertEquals(EditTarget.tile(new Point(4, 4)),
+                PaletteItem.PITFALL.lineTargets(renderer, 1, 1, 100 * TILE, 100 * TILE).getLast());
+    }
+
+    @Test
+    void borderLineFollowsTheStartGridLine() {
+        val map = new GameMap(5, 5);
+        val renderer = new MapRenderer(map, TILE);
+        // starts near corner (1, 2), ends near corner (4, 3): mostly horizontal, so it stays on grid row 2
+        val targets = PaletteItem.WALL_EDGE.lineTargets(renderer, TILE + 3, 2 * TILE + 2, 4 * TILE - 2, 3 * TILE - 5);
+        assertEquals(3, targets.size());
+        assertTrue(PaletteItem.WALL_EDGE.applyAll(map, targets));
+        for (int x = 1; x <= 3; x++) {
+            assertEquals(Edge.WALL, map.edge(new Point(x, 2), N));
+        }
+        assertEquals(Edge.NONE, map.edge(new Point(0, 2), N));
+        assertEquals(Edge.NONE, map.edge(new Point(4, 2), N));
+    }
+
+    @Test
+    void gridLineOnTheMapBoundary() {
+        assertEquals(List.of(new EditTarget(new Point(0, 0), N), new EditTarget(new Point(1, 0), N)),
+                PaletteItem.gridLine(new Point(2, 0), new Point(0, 0)));
+        assertEquals(List.of(new EditTarget(new Point(0, 0), W)),
+                PaletteItem.gridLine(new Point(0, 0), new Point(0, 1)));
+        assertEquals(List.of(new EditTarget(new Point(2, 0), E), new EditTarget(new Point(2, 1), E)),
+                PaletteItem.gridLine(new Point(3, 0), new Point(3, 2)));
+        assertTrue(PaletteItem.gridLine(new Point(1, 1), new Point(1, 1)).isEmpty());
+    }
+
+    @Test
+    void eraserLineDependsOnWhereItStarts() {
+        val map = new GameMap(5, 5);
+        val renderer = new MapRenderer(map, TILE);
+        PaletteItem.WALL_EDGE.applyAll(map, PaletteItem.gridLine(new Point(0, 1), new Point(5, 1)));
+        PaletteItem.LOW_OBJECT.applyArea(map, new TileRect(new Point(0, 0), new Point(4, 4)));
+
+        // started next to the border, near corner (1, 1): erases borders only
+        PaletteItem.ERASER.applyAll(map, PaletteItem.ERASER.lineTargets(renderer, TILE + 3, TILE + 2, 3 * TILE, TILE));
+        assertEquals(Edge.WALL, map.edge(new Point(0, 1), N));
+        assertEquals(Edge.NONE, map.edge(new Point(1, 1), N));
+        assertEquals(Edge.NONE, map.edge(new Point(2, 1), N));
+        assertEquals(Edge.WALL, map.edge(new Point(3, 1), N));
+        assertEquals(Terrain.LOW_OBJECT, map.terrain(new Point(1, 1)));
+
+        // started in a tile center: erases tiles only
+        PaletteItem.ERASER.applyAll(map, PaletteItem.ERASER.lineTargets(renderer,
+                TILE / 2, 3 * TILE + TILE / 2, 4 * TILE + TILE / 2, 3 * TILE + TILE / 2));
+        for (int x = 0; x < 5; x++) {
+            assertEquals(Terrain.FREE, map.terrain(new Point(x, 3)));
+        }
+        assertEquals(Edge.WALL, map.edge(new Point(4, 1), N));
+    }
+
+    @Test
     void dropTargets() {
         val renderer = new MapRenderer(map(), TILE);
         // pixel in tile (1,1), 3 px from its right border, far from the others

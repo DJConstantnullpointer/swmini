@@ -14,16 +14,19 @@ import schonbi.swmini.editor.palette.Tool;
 import javax.swing.SwingUtilities;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.util.List;
 
 /**
  * Direct mouse editing on the map.
  * <ul>
  *   <li>Left button with the {@link Tool#DRAW} tool: paints the selected palette item wherever the mouse is
  *   dragged.</li>
+ *   <li>Left button with the {@link Tool#LINE} tool: drags a straight line and applies the selected item
+ *   along it (see {@link PaletteItem#lineTargets}).</li>
  *   <li>Left button with the {@link Tool#RECTANGLE} tool: drags a rectangle from the pressed to the released
  *   tile and applies the selected item to it.</li>
  *   <li>Right-click erases (border feature if near a border, otherwise the tile's terrain), or cancels a
- *   rectangle being dragged.</li>
+ *   line or rectangle being dragged.</li>
  *   <li>Middle-click opens/closes a door.</li>
  * </ul>
  * Install it as both mouse listener and mouse motion listener.
@@ -44,14 +47,20 @@ public class EditorMouseHandler extends MouseAdapter {
     /** Corner tile where the rectangle drag started, or null if no rectangle is being dragged. */
     private Point rectStart;
     private TileRect rect;
+    /** Whether a line is being dragged, from the pixel lineX/lineY. */
+    private boolean lining;
+    private int lineX;
+    private int lineY;
+    private List<EditTarget> line = List.of();
 
     @Override
     public void mousePressed(MouseEvent e) {
         if (SwingUtilities.isLeftMouseButton(e)) {
             startTool(e.getX(), e.getY());
         } else if (SwingUtilities.isRightMouseButton(e)) {
-            if (rectStart != null) {
+            if (rectStart != null || lining) {
                 cancelRect();
+                cancelLine();
             } else {
                 eraseAt(e.getX(), e.getY());
             }
@@ -68,8 +77,11 @@ public class EditorMouseHandler extends MouseAdapter {
             lastY = e.getY();
             showPreview(e.getX(), e.getY());
         } else if (rectStart != null) {
-            rect = new TileRect(rectStart, clampedTileAt(e.getX(), e.getY()));
+            rect = new TileRect(rectStart, panel.getRenderer().nearestTile(e.getX(), e.getY()));
             HoverPreview.show(panel, rect, palette.getSelected().kind == PaletteItem.Kind.EDGE);
+        } else if (lining) {
+            line = palette.getSelected().lineTargets(panel.getRenderer(), lineX, lineY, e.getX(), e.getY());
+            HoverPreview.show(panel, line);
         }
     }
 
@@ -88,6 +100,15 @@ public class EditorMouseHandler extends MouseAdapter {
                 onChange.run();
             }
         }
+        if (lining) {
+            val item = palette.getSelected();
+            val targets = line;
+            cancelLine();
+            if (item.applyAll(panel.getMap(), targets)) {
+                log.debug("Applied {} to a line of {}", item, targets.size());
+                onChange.run();
+            }
+        }
         showPreview(e.getX(), e.getY());
     }
 
@@ -98,7 +119,7 @@ public class EditorMouseHandler extends MouseAdapter {
 
     @Override
     public void mouseExited(MouseEvent e) {
-        if (!drawing && rectStart == null) {
+        if (!drawing && rectStart == null && !lining) {
             HoverPreview.clear(panel);
         }
     }
@@ -113,6 +134,13 @@ public class EditorMouseHandler extends MouseAdapter {
                 lastY = py;
                 paintAt(px, py);
             }
+            case LINE -> palette.getSelected().targetAt(panel.getRenderer(), px, py).ifPresent(start -> {
+                lining = true;
+                lineX = px;
+                lineY = py;
+                line = palette.getSelected().lineTargets(panel.getRenderer(), px, py, px, py);
+                HoverPreview.show(panel, line);
+            });
             case RECTANGLE -> panel.getRenderer().tileAt(px, py).ifPresent(tile -> {
                 rectStart = tile;
                 rect = new TileRect(tile, tile);
@@ -170,7 +198,11 @@ public class EditorMouseHandler extends MouseAdapter {
         val renderer = panel.getRenderer();
         switch (palette.getTool()) {
             case DRAG_AND_DROP -> HoverPreview.clear(panel);
-            case DRAW -> HoverPreview.show(panel, palette.getSelected().targetAt(renderer, px, py).orElse(null));
+            case DRAW, LINE -> {
+                if (!lining) {
+                    HoverPreview.show(panel, palette.getSelected().targetAt(renderer, px, py).orElse(null));
+                }
+            }
             case RECTANGLE -> {
                 if (rectStart == null) {
                     HoverPreview.show(panel, renderer.tileAt(px, py)
@@ -181,13 +213,10 @@ public class EditorMouseHandler extends MouseAdapter {
         }
     }
 
-    /** The tile under the pixel, or the nearest tile at the map border if the pixel is outside the map. */
-    private Point clampedTileAt(int px, int py) {
-        val map = panel.getMap();
-        int size = panel.getRenderer().tileSize();
-        int x = Math.clamp(Math.floorDiv(px, size), 0, map.width() - 1);
-        int y = Math.clamp(Math.floorDiv(py, size), 0, map.height() - 1);
-        return new Point(x, y);
+    private void cancelLine() {
+        lining = false;
+        line = List.of();
+        HoverPreview.clear(panel);
     }
 
     private void cancelRect() {
