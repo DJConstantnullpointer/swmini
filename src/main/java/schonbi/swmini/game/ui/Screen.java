@@ -14,7 +14,8 @@ import java.awt.event.MouseEvent;
 /**
  * Shows the map being played. Debug interaction:
  * left click selects a start tile (shows reachable tiles), right click selects a target
- * (shows the cheapest path), middle click on a tile border opens/closes a door.
+ * (shows the cheapest path), middle click on a tile border opens/closes a door. Start and target cannot be
+ * placed on large objects, since nothing can occupy them.
  */
 @Slf4j
 public class Screen extends MapPanel {
@@ -37,12 +38,20 @@ public class Screen extends MapPanel {
     private void onClick(MouseEvent e) {
         val map = getMap();
         val renderer = getRenderer();
+        val tile = renderer.tileAt(e.getX(), e.getY()).orElse(null);
+        if (SwingUtilities.isLeftMouseButton(e) || SwingUtilities.isRightMouseButton(e)) {
+            if (tile != null && !map.terrain(tile).passable) {
+                // nothing can occupy a large object: not a valid start or target
+                log.debug("Ignored click on impassable tile {} ({})", tile, map.terrain(tile));
+                return;
+            }
+        }
         if (SwingUtilities.isLeftMouseButton(e)) {
-            start = renderer.tileAt(e.getX(), e.getY()).orElse(null);
+            start = tile;
             target = null;
             log.debug("Start selected: {}", start);
         } else if (SwingUtilities.isRightMouseButton(e)) {
-            target = renderer.tileAt(e.getX(), e.getY()).orElse(null);
+            target = tile;
             log.debug("Target selected: {}", target);
         } else if (SwingUtilities.isMiddleMouseButton(e)) {
             renderer.sideAt(e.getX(), e.getY()).ifPresent(s -> {
