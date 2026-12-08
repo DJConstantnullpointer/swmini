@@ -2,7 +2,6 @@ package schonbi.swmini.game.ui;
 
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
-import schonbi.swmini.commons.data.MapIO;
 import schonbi.swmini.commons.draw.MapPanel;
 import schonbi.swmini.commons.map.GameMap;
 import schonbi.swmini.commons.map.Point;
@@ -11,45 +10,28 @@ import schonbi.swmini.commons.map.path.Pathfinder;
 import javax.swing.SwingUtilities;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.io.IOException;
-import java.io.UncheckedIOException;
 
 /**
- * Shows the map. Debug interaction:
+ * Shows the map being played. Debug interaction:
  * left click selects a start tile (shows reachable tiles), right click selects a target
  * (shows the cheapest path), middle click on a tile border opens/closes a door.
  */
 @Slf4j
 public class Screen extends MapPanel {
 
-    private static final String MAP_RESOURCE = "/maps/sample.json";
     private static final int DEBUG_MOVE_BUDGET = 12;
 
     private Point start;
     private Point target;
 
-    public Screen() {
-        super(loadMap());
+    public Screen(GameMap map) {
+        super(map);
         addMouseListener(new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent e) {
                 onClick(e);
             }
         });
-    }
-
-    private static GameMap loadMap() {
-        try (val in = Screen.class.getResourceAsStream(MAP_RESOURCE)) {
-            if (in == null) {
-                throw new IllegalStateException("Map resource not found: " + MAP_RESOURCE);
-            }
-            val map = MapIO.read(in);
-            log.info("Loaded map {} ({}x{})", MAP_RESOURCE, map.width(), map.height());
-            return map;
-        } catch (IOException e) {
-            log.error("Could not read map {}", MAP_RESOURCE, e);
-            throw new UncheckedIOException(e);
-        }
     }
 
     private void onClick(MouseEvent e) {

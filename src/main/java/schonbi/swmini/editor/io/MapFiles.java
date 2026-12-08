@@ -2,6 +2,7 @@ package schonbi.swmini.editor.io;
 
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
+import schonbi.swmini.commons.data.MapCatalog;
 import schonbi.swmini.commons.data.MapIO;
 import schonbi.swmini.commons.map.GameMap;
 
@@ -21,7 +22,7 @@ import java.util.Optional;
 public final class MapFiles {
 
     /** Where maps live in this project; used as the starting folder for the file dialogs. */
-    public static final Path DEFAULT_DIR = Path.of("src/main/resources/maps");
+    public static final Path DEFAULT_DIR = MapCatalog.SOURCE_DIR;
     private static final String EXTENSION = ".json";
 
     private MapFiles() {}
