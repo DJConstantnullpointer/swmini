@@ -1,56 +1,59 @@
 package schonbi.swmini.misc;
 
-import org.json.JSONArray;
-import org.json.JSONObject;
-import schonbi.swmini.data.MapProps;
+import schonbi.swmini.data.MapIO;
+import schonbi.swmini.map.Direction;
+import schonbi.swmini.map.Edge;
+import schonbi.swmini.map.GameMap;
+import schonbi.swmini.map.Point;
+import schonbi.swmini.map.Terrain;
 
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Random;
 
+/**
+ * Generates a random sample map and writes it to {@code src/main/resources/maps/sample.json}.
+ */
 public class MapGenerator {
 
-    private static final int HEIGHT = 10;
-    private static final int WIDTH = 10;
+    private static final int WIDTH = 34;
+    private static final int HEIGHT = 22;
+    private static final long SEED = 42;
+    private static final Path OUTPUT = Path.of("src/main/resources/maps/sample.json");
 
     static void main() throws IOException {
-        var json = new JSONObject();
-        json.put(MapProps.WIDTH.prop, WIDTH);
-        json.put(MapProps.HEIGHT.prop, HEIGHT);
-        json.put(MapProps.EDGES.prop, generateEdges());
-        Files.writeString(Path.of("map2.json"), json.toString());
+        MapIO.write(generate(WIDTH, HEIGHT, new Random(SEED)), OUTPUT);
+        IO.println("Wrote " + OUTPUT.toAbsolutePath());
     }
 
-    private static JSONObject point(int x, int y) {
-        var point = new JSONObject();
-        point.put(MapProps.X.prop, x);
-        point.put(MapProps.Y.prop, y);
-        return point;
-    }
-
-    private static JSONObject edge(JSONObject source, JSONObject dest, int color) {
-        var edge = new JSONObject();
-        edge.put(MapProps.SOURCE.prop, source);
-        edge.put(MapProps.DEST.prop, dest);
-        edge.put(MapProps.COLOR.prop, color);
-        return edge;
-    }
-
-    private static JSONArray generateEdges() {
-        var edges = new JSONArray();
-        var r = new Random();
-        for (var i = 0; i < HEIGHT; i++) {
-            for (var j = 0; j < WIDTH; j++) {
-                var source = point(j, i);
-                if (j + 1 < WIDTH) {
-                    edges.put(edge(source, point(j + 1, i), r.nextInt(8)));
-                }
-                if (i + 1 < HEIGHT) {
-                    edges.put(edge(source, point(j, i + 1), r.nextInt(8)));
+    public static GameMap generate(int width, int height, Random r) {
+        var map = new GameMap(width, height);
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                var p = new Point(x, y);
+                map.setTerrain(p, randomTerrain(r));
+                for (var side : new Direction[]{Direction.N, Direction.W}) {
+                    map.setEdge(p, side, randomEdge(r));
                 }
             }
         }
-        return edges;
+        return map;
+    }
+
+    private static Terrain randomTerrain(Random r) {
+        var n = r.nextInt(100);
+        if (n < 70) return Terrain.FREE;
+        if (n < 78) return Terrain.LOW_OBJECT;
+        if (n < 86) return Terrain.DIFFICULT;
+        if (n < 90) return Terrain.PITFALL;
+        return Terrain.WALL;
+    }
+
+    private static Edge randomEdge(Random r) {
+        var n = r.nextInt(100);
+        if (n < 8) return Edge.WALL;
+        if (n < 10) return Edge.door(false);
+        if (n < 12) return Edge.door(true);
+        return Edge.NONE;
     }
 }
