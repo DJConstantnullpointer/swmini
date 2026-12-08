@@ -1,5 +1,6 @@
 package schonbi.swmini.misc;
 
+import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import schonbi.swmini.data.MapIO;
 import schonbi.swmini.map.Direction;
@@ -15,6 +16,7 @@ import java.util.Random;
 /**
  * Generates a random sample map and writes it to {@code src/main/resources/maps/sample.json}.
  */
+@Slf4j
 public class MapGenerator {
 
     private static final int WIDTH = 34;
@@ -24,7 +26,7 @@ public class MapGenerator {
 
     static void main() throws IOException {
         MapIO.write(generate(WIDTH, HEIGHT, new Random(SEED)), OUTPUT);
-        IO.println("Wrote " + OUTPUT.toAbsolutePath());
+        log.info("Wrote {}x{} map to {}", WIDTH, HEIGHT, OUTPUT.toAbsolutePath());
     }
 
     public static GameMap generate(int width, int height, Random r) {

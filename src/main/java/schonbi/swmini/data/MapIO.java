@@ -1,5 +1,6 @@
 package schonbi.swmini.data;
 
+import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -32,6 +33,7 @@ import java.nio.file.Path;
  * Tile rows use the {@link Terrain#code} characters. Edges may name any side; when writing,
  * each border is written once (as N/W of a tile, or S/E on the map's bottom/right boundary).
  */
+@Slf4j
 public final class MapIO {
 
     private static final String WIDTH = "width";
@@ -59,6 +61,7 @@ public final class MapIO {
             Files.createDirectories(file.getParent());
         }
         Files.writeString(file, toJson(map));
+        log.debug("Wrote {}x{} map to {}", map.width(), map.height(), file);
     }
 
     public static GameMap fromJson(String text) {
@@ -87,6 +90,7 @@ public final class MapIO {
             for (int i = 0; edges != null && i < edges.length(); i++) {
                 readEdge(map, edges.getJSONObject(i), i);
             }
+            log.debug("Parsed {}x{} map with {} edge features", width, height, edges == null ? 0 : edges.length());
             return map;
         } catch (JSONException e) {
             throw new IllegalArgumentException("Invalid map JSON: " + e.getMessage(), e);

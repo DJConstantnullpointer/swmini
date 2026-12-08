@@ -1,5 +1,6 @@
 package schonbi.swmini.draw;
 
+import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import schonbi.swmini.data.MapIO;
 import schonbi.swmini.map.GameMap;
@@ -21,6 +22,7 @@ import java.io.UncheckedIOException;
  * left click selects a start tile (shows reachable tiles), right click selects a target
  * (shows the cheapest path), middle click on a tile border opens/closes a door.
  */
+@Slf4j
 public class Screen extends JPanel {
 
     private static final String MAP_RESOURCE = "/maps/sample.json";
@@ -50,8 +52,11 @@ public class Screen extends JPanel {
             if (in == null) {
                 throw new IllegalStateException("Map resource not found: " + MAP_RESOURCE);
             }
-            return MapIO.read(in);
+            val map = MapIO.read(in);
+            log.info("Loaded map {} ({}x{})", MAP_RESOURCE, map.width(), map.height());
+            return map;
         } catch (IOException e) {
+            log.error("Could not read map {}", MAP_RESOURCE, e);
             throw new UncheckedIOException(e);
         }
     }
@@ -60,10 +65,17 @@ public class Screen extends JPanel {
         if (SwingUtilities.isLeftMouseButton(e)) {
             start = renderer.tileAt(e.getX(), e.getY()).orElse(null);
             target = null;
+            log.debug("Start selected: {}", start);
         } else if (SwingUtilities.isRightMouseButton(e)) {
             target = renderer.tileAt(e.getX(), e.getY()).orElse(null);
+            log.debug("Target selected: {}", target);
         } else if (SwingUtilities.isMiddleMouseButton(e)) {
-            renderer.sideAt(e.getX(), e.getY()).ifPresent(s -> map.toggleDoor(s.tile(), s.side()));
+            renderer.sideAt(e.getX(), e.getY()).ifPresent(s -> {
+                if (map.toggleDoor(s.tile(), s.side())) {
+                    log.debug("Door on {} side of {} is now {}", s.side(), s.tile(),
+                            map.edge(s.tile(), s.side()).open() ? "open" : "closed");
+                }
+            });
         }
         updateOverlays();
         repaint();
@@ -72,9 +84,15 @@ public class Screen extends JPanel {
     private void updateOverlays() {
         renderer.setMarker(start);
         renderer.setReachable(start == null ? null : Pathfinder.reachable(map, start, DEBUG_MOVE_BUDGET));
-        renderer.setPath(start == null || target == null
-                ? null
-                : Pathfinder.findPath(map, start, target).orElse(null));
+        if (start == null || target == null) {
+            renderer.setPath(null);
+            return;
+        }
+        val path = Pathfinder.findPath(map, start, target);
+        path.ifPresentOrElse(
+                p -> log.debug("Path {} -> {}: cost {}, {} steps", start, target, p.cost(), p.steps().size() - 1),
+                () -> log.debug("No path {} -> {}", start, target));
+        renderer.setPath(path.orElse(null));
     }
 
     @Override
