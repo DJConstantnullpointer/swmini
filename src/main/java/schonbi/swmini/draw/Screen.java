@@ -7,6 +7,7 @@ import schonbi.swmini.map.path.Pathfinder;
 
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
+import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.event.MouseAdapter;
@@ -34,6 +35,7 @@ public class Screen extends JPanel {
         this.map = loadMap();
         this.renderer = new MapRenderer(map, TILE_SIZE);
         setPreferredSize(new Dimension(renderer.pixelWidth(), renderer.pixelHeight()));
+        setBackground(Color.WHITE);
         addMouseListener(new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent e) {

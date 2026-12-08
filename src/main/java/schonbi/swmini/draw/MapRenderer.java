@@ -24,8 +24,10 @@ public final class MapRenderer implements Drawable {
     /** A tile side, used to address a border by pixel position. */
     public record TileSide(Point tile, Direction side) {}
 
-    private static final Color GRID = new Color(90, 90, 90);
-    private static final Color WALL_EDGE = new Color(170, 0, 0);
+    private static final Color GRID = new Color(200, 200, 200);
+    private static final Color WALL_EDGE = Color.MAGENTA;
+    private static final float TERRAIN_OUTLINE_WIDTH = 2f;
+    private static final int TERRAIN_OUTLINE_INSET = 2;
     private static final Color DOOR_EDGE = Color.BLUE;
     private static final Color REACHABLE = new Color(0, 120, 255, 70);
     private static final Color PATH = Color.BLACK;
@@ -92,8 +94,8 @@ public final class MapRenderer implements Drawable {
         var g = (Graphics2D) graphics.create();
         try {
             g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            drawTiles(g);
             drawReachable(g);
+            drawTiles(g);
             drawEdges(g);
             drawPath(g);
             drawMarker(g);
@@ -102,13 +104,28 @@ public final class MapRenderer implements Drawable {
         }
     }
 
+    /**
+     * Tiles are not filled: every tile gets a neutral grid line, and tiles with a marked terrain
+     * additionally get an inset outline in the terrain color, so each tile is recognizable by its edges.
+     */
     private void drawTiles(Graphics2D g) {
+        g.setStroke(new BasicStroke(1f));
+        g.setColor(GRID);
         for (int y = 0; y < map.height(); y++) {
             for (int x = 0; x < map.width(); x++) {
-                g.setColor(map.terrain(new Point(x, y)).color);
-                g.fillRect(x * tileSize, y * tileSize, tileSize, tileSize);
-                g.setColor(GRID);
                 g.drawRect(x * tileSize, y * tileSize, tileSize, tileSize);
+            }
+        }
+        g.setStroke(new BasicStroke(TERRAIN_OUTLINE_WIDTH));
+        int inset = TERRAIN_OUTLINE_INSET;
+        for (int y = 0; y < map.height(); y++) {
+            for (int x = 0; x < map.width(); x++) {
+                var color = map.terrain(new Point(x, y)).color;
+                if (color == null) {
+                    continue;
+                }
+                g.setColor(color);
+                g.drawRect(x * tileSize + inset, y * tileSize + inset, tileSize - 2 * inset, tileSize - 2 * inset);
             }
         }
     }

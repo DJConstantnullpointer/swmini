@@ -6,13 +6,14 @@ import java.awt.Color;
  * Terrain of a single tile.
  */
 public enum Terrain {
-    FREE('.', Color.WHITE, 1, true),
+    FREE('.', null, 1, true),
     LOW_OBJECT('l', Color.GREEN, 2, true),
     DIFFICULT('d', Color.YELLOW, 2, true),
-    PITFALL('p', Color.GRAY, 1, true),
-    WALL('#', Color.RED, 0, false);
+    PITFALL('p', Color.ORANGE, 1, true),
+    WALL('#', Color.MAGENTA, 0, false);
 
     public final char code;
+    /** Color used to mark the tile, or null if the tile is not marked (free terrain). */
     public final Color color;
     /** Cost of entering this tile with an orthogonal step. Meaningless if not passable. */
     public final int cost;
