@@ -8,6 +8,7 @@ import schonbi.swmini.commons.map.Edge;
 import schonbi.swmini.commons.map.EdgeType;
 import schonbi.swmini.commons.map.GameMap;
 import schonbi.swmini.commons.map.Point;
+import schonbi.swmini.commons.map.TileRect;
 import schonbi.swmini.commons.map.path.Path;
 
 import java.awt.BasicStroke;
@@ -55,6 +56,12 @@ public final class MapRenderer implements Drawable {
     /** Border to highlight as a drop preview, or null for none. */
     @Setter
     private TileSide hoverSide;
+    /** Rectangle of tiles to highlight as a preview, or null for none. */
+    @Setter
+    private TileRect hoverArea;
+    /** Whether {@link #hoverArea} is previewed as an outline (border items) instead of filled. */
+    @Setter
+    private boolean hoverAreaOutline;
 
     public int tileSize() {
         return tileSize;
@@ -235,6 +242,18 @@ public final class MapRenderer implements Drawable {
             val l = borderLine(hoverSide.tile(), hoverSide.side());
             g.setStroke(new BasicStroke(HOVER_EDGE_WIDTH, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
             g.drawLine(l[0], l[1], l[2], l[3]);
+        }
+        if (hoverArea != null) {
+            int left = hoverArea.minX() * tileSize;
+            int top = hoverArea.minY() * tileSize;
+            int w = hoverArea.width() * tileSize;
+            int h = hoverArea.height() * tileSize;
+            if (hoverAreaOutline) {
+                g.setStroke(new BasicStroke(HOVER_EDGE_WIDTH, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                g.drawRect(left, top, w, h);
+            } else {
+                g.fillRect(left, top, w + 1, h + 1);
+            }
         }
     }
 

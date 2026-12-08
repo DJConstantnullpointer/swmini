@@ -3,9 +3,8 @@ package schonbi.swmini.editor.ui;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import schonbi.swmini.commons.draw.MapPanel;
-import schonbi.swmini.commons.draw.MapRenderer;
-import schonbi.swmini.editor.palette.EditTarget;
 import schonbi.swmini.editor.palette.PaletteItem;
+import schonbi.swmini.editor.palette.Tool;
 
 import javax.swing.TransferHandler;
 import java.awt.datatransfer.DataFlavor;
@@ -41,7 +40,7 @@ public class MapDropHandler extends TransferHandler {
             panel.getDropTarget().addDropTargetListener(new DropTargetAdapter() {
                 @Override
                 public void dragExit(DropTargetEvent dte) {
-                    clearHover(panel);
+                    HoverPreview.clear(panel);
                 }
 
                 @Override
@@ -59,26 +58,19 @@ public class MapDropHandler extends TransferHandler {
         }
     }
 
-    public static void clearHover(MapPanel panel) {
-        val renderer = panel.getRenderer();
-        renderer.setHoverTile(null);
-        renderer.setHoverSide(null);
-        panel.repaint();
-    }
-
     @Override
     public boolean canImport(TransferSupport support) {
         if (!support.isDrop() || !support.isDataFlavorSupported(DataFlavor.stringFlavor)) {
             return false;
         }
         val item = palette.getDragging();
-        if (item == null) {
+        if (item == null || !Tool.DRAG_AND_DROP.supports(item)) {
             return false;
         }
         support.setDropAction(COPY);
         val point = support.getDropLocation().getDropPoint();
         val target = item.targetAt(panel.getRenderer(), point.x, point.y);
-        showHover(target.orElse(null));
+        HoverPreview.show(panel, target.orElse(null));
         return target.isPresent();
     }
 
@@ -90,7 +82,7 @@ public class MapDropHandler extends TransferHandler {
         val item = readItem(support);
         val point = support.getDropLocation().getDropPoint();
         val target = item.targetAt(panel.getRenderer(), point.x, point.y);
-        clearHover(panel);
+        HoverPreview.clear(panel);
         if (target.isEmpty()) {
             return false;
         }
@@ -108,14 +100,5 @@ public class MapDropHandler extends TransferHandler {
             log.debug("Could not read dropped data, using palette drag state", e);
             return palette.getDragging();
         }
-    }
-
-    private void showHover(EditTarget target) {
-        val renderer = panel.getRenderer();
-        renderer.setHoverTile(target != null && !target.isBorder() ? target.tile() : null);
-        renderer.setHoverSide(target != null && target.isBorder()
-                ? new MapRenderer.TileSide(target.tile(), target.side())
-                : null);
-        panel.repaint();
     }
 }

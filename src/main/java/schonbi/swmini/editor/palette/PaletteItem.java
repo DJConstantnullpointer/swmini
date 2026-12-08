@@ -3,20 +3,25 @@ package schonbi.swmini.editor.palette;
 import lombok.RequiredArgsConstructor;
 import lombok.val;
 import schonbi.swmini.commons.draw.MapRenderer;
+import schonbi.swmini.commons.map.Direction;
 import schonbi.swmini.commons.map.Edge;
 import schonbi.swmini.commons.map.GameMap;
+import schonbi.swmini.commons.map.Point;
 import schonbi.swmini.commons.map.Terrain;
+import schonbi.swmini.commons.map.TileRect;
 
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
 /**
- * The elements that can be dragged from the editor palette onto the map.
+ * The elements of the editor palette. They are put on the map with a {@link Tool}.
  */
 @RequiredArgsConstructor
 public enum PaletteItem {
@@ -69,6 +74,55 @@ public enum PaletteItem {
             case EDGE -> setEdge(map, target, edge);
             case ERASER -> target.isBorder() ? setEdge(map, target, Edge.NONE) : setTerrain(map, target, Terrain.FREE);
         };
+    }
+
+    /**
+     * Applies this item to a rectangle of tiles: tile items fill every tile, border items are placed on the
+     * outline of the rectangle, the eraser resets every tile to free and removes all border features inside
+     * the rectangle and on its outline.
+     *
+     * @return true if the map changed
+     */
+    public boolean applyArea(GameMap map, TileRect area) {
+        boolean changed = false;
+        switch (kind) {
+            case TILE -> {
+                for (val p : area.points()) {
+                    changed |= setTerrain(map, EditTarget.tile(p), terrain);
+                }
+            }
+            case EDGE -> {
+                for (val target : outline(area)) {
+                    changed |= setEdge(map, target, edge);
+                }
+            }
+            case ERASER -> {
+                for (val p : area.points()) {
+                    changed |= setTerrain(map, EditTarget.tile(p), Terrain.FREE);
+                    changed |= setEdge(map, new EditTarget(p, Direction.N), Edge.NONE);
+                    changed |= setEdge(map, new EditTarget(p, Direction.W), Edge.NONE);
+                }
+                // N and W of every tile cover everything except the bottom and right outline
+                for (val target : outline(area)) {
+                    changed |= setEdge(map, target, Edge.NONE);
+                }
+            }
+        }
+        return changed;
+    }
+
+    /** The borders around a rectangle, as sides of the tiles just inside it. */
+    private static List<EditTarget> outline(TileRect area) {
+        List<EditTarget> targets = new ArrayList<>();
+        for (int x = area.minX(); x <= area.maxX(); x++) {
+            targets.add(new EditTarget(new Point(x, area.minY()), Direction.N));
+            targets.add(new EditTarget(new Point(x, area.maxY()), Direction.S));
+        }
+        for (int y = area.minY(); y <= area.maxY(); y++) {
+            targets.add(new EditTarget(new Point(area.minX(), y), Direction.W));
+            targets.add(new EditTarget(new Point(area.maxX(), y), Direction.E));
+        }
+        return targets;
     }
 
     private static boolean setTerrain(GameMap map, EditTarget target, Terrain terrain) {

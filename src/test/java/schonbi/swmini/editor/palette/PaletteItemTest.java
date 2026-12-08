@@ -7,7 +7,9 @@ import schonbi.swmini.commons.map.Edge;
 import schonbi.swmini.commons.map.GameMap;
 import schonbi.swmini.commons.map.Point;
 import schonbi.swmini.commons.map.Terrain;
+import schonbi.swmini.commons.map.TileRect;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -77,6 +79,56 @@ class PaletteItemTest {
     @Test
     void edgeItemNeedsBorderTarget() {
         assertThrows(NullPointerException.class, () -> PaletteItem.WALL_EDGE.apply(map(), EditTarget.tile(CENTER)));
+    }
+
+    @Test
+    void areaFillsTiles() {
+        val map = new GameMap(4, 4);
+        assertTrue(PaletteItem.DIFFICULT.applyArea(map, new TileRect(new Point(2, 2), new Point(1, 1))));
+        for (int y = 0; y < 4; y++) {
+            for (int x = 0; x < 4; x++) {
+                val inside = x >= 1 && x <= 2 && y >= 1 && y <= 2;
+                assertEquals(inside ? Terrain.DIFFICULT : Terrain.FREE, map.terrain(new Point(x, y)), x + "," + y);
+            }
+        }
+        assertFalse(PaletteItem.DIFFICULT.applyArea(map, new TileRect(new Point(1, 1), new Point(2, 2))));
+    }
+
+    @Test
+    void areaOutlinesWithBorderItems() {
+        val map = new GameMap(4, 4);
+        assertTrue(PaletteItem.WALL_EDGE.applyArea(map, new TileRect(new Point(1, 1), new Point(2, 2))));
+        for (int i = 1; i <= 2; i++) {
+            assertEquals(Edge.WALL, map.edge(new Point(i, 1), N));
+            assertEquals(Edge.WALL, map.edge(new Point(i, 2), S));
+            assertEquals(Edge.WALL, map.edge(new Point(1, i), W));
+            assertEquals(Edge.WALL, map.edge(new Point(2, i), E));
+        }
+        assertEquals(Edge.NONE, map.edge(new Point(1, 1), E), "inner border stays free");
+        assertEquals(Edge.NONE, map.edge(new Point(1, 1), S), "inner border stays free");
+        assertEquals(Terrain.FREE, map.terrain(new Point(1, 1)), "terrain untouched");
+    }
+
+    @Test
+    void areaEraserClearsTilesInnerBordersAndOutline() {
+        val map = new GameMap(4, 4);
+        val area = new TileRect(new Point(1, 1), new Point(2, 2));
+        PaletteItem.PITFALL.applyArea(map, area);
+        PaletteItem.DOOR_CLOSED.applyArea(map, area);
+        map.setEdge(new Point(1, 1), E, Edge.WALL);
+        map.setEdge(new Point(0, 0), N, Edge.WALL);
+        map.setTerrain(new Point(3, 3), Terrain.WALL);
+
+        assertTrue(PaletteItem.ERASER.applyArea(map, area));
+        for (val p : area.points()) {
+            assertEquals(Terrain.FREE, map.terrain(p));
+            for (val side : List.of(N, E, S, W)) {
+                assertEquals(Edge.NONE, map.edge(p, side), p + " " + side);
+            }
+        }
+        assertEquals(Edge.WALL, map.edge(new Point(0, 0), N), "outside the area");
+        assertEquals(Terrain.WALL, map.terrain(new Point(3, 3)), "outside the area");
+        assertFalse(PaletteItem.ERASER.applyArea(map, area));
     }
 
     @Test

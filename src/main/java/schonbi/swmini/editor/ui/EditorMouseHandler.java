@@ -4,41 +4,213 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import schonbi.swmini.commons.draw.MapPanel;
+import schonbi.swmini.commons.map.Direction;
+import schonbi.swmini.commons.map.Point;
+import schonbi.swmini.commons.map.TileRect;
+import schonbi.swmini.editor.palette.EditTarget;
 import schonbi.swmini.editor.palette.PaletteItem;
+import schonbi.swmini.editor.palette.Tool;
 
 import javax.swing.SwingUtilities;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
 /**
- * Direct mouse editing on the map: right-click erases (border feature if near a border, otherwise
- * the tile's terrain), middle-click opens/closes a door.
+ * Direct mouse editing on the map.
+ * <ul>
+ *   <li>Left button with the {@link Tool#DRAW} tool: paints the selected palette item wherever the mouse is
+ *   dragged.</li>
+ *   <li>Left button with the {@link Tool#RECTANGLE} tool: drags a rectangle from the pressed to the released
+ *   tile and applies the selected item to it.</li>
+ *   <li>Right-click erases (border feature if near a border, otherwise the tile's terrain), or cancels a
+ *   rectangle being dragged.</li>
+ *   <li>Middle-click opens/closes a door.</li>
+ * </ul>
+ * Install it as both mouse listener and mouse motion listener.
  */
 @Slf4j
 @RequiredArgsConstructor
 public class EditorMouseHandler extends MouseAdapter {
 
     private final MapPanel panel;
+    private final PalettePanel palette;
     private final Runnable onChange;
+
+    /** Whether the left button is down with the draw tool. */
+    private boolean drawing;
+    /** Last pixel painted while drawing. */
+    private int lastX;
+    private int lastY;
+    /** Corner tile where the rectangle drag started, or null if no rectangle is being dragged. */
+    private Point rectStart;
+    private TileRect rect;
 
     @Override
     public void mousePressed(MouseEvent e) {
-        val map = panel.getMap();
-        val renderer = panel.getRenderer();
-        if (SwingUtilities.isRightMouseButton(e)) {
-            PaletteItem.ERASER.targetAt(renderer, e.getX(), e.getY()).ifPresent(target -> {
-                if (PaletteItem.ERASER.apply(map, target)) {
-                    log.debug("Erased {}", target);
-                    onChange.run();
-                }
-            });
+        if (SwingUtilities.isLeftMouseButton(e)) {
+            startTool(e.getX(), e.getY());
+        } else if (SwingUtilities.isRightMouseButton(e)) {
+            if (rectStart != null) {
+                cancelRect();
+            } else {
+                eraseAt(e.getX(), e.getY());
+            }
         } else if (SwingUtilities.isMiddleMouseButton(e)) {
-            renderer.sideAt(e.getX(), e.getY()).ifPresent(s -> {
-                if (map.toggleDoor(s.tile(), s.side())) {
-                    log.debug("Toggled door on {} side of {}", s.side(), s.tile());
-                    onChange.run();
-                }
+            toggleDoorAt(e.getX(), e.getY());
+        }
+    }
+
+    @Override
+    public void mouseDragged(MouseEvent e) {
+        if (drawing) {
+            drawLine(lastX, lastY, e.getX(), e.getY());
+            lastX = e.getX();
+            lastY = e.getY();
+            showPreview(e.getX(), e.getY());
+        } else if (rectStart != null) {
+            rect = new TileRect(rectStart, clampedTileAt(e.getX(), e.getY()));
+            HoverPreview.show(panel, rect, palette.getSelected().kind == PaletteItem.Kind.EDGE);
+        }
+    }
+
+    @Override
+    public void mouseReleased(MouseEvent e) {
+        if (!SwingUtilities.isLeftMouseButton(e)) {
+            return;
+        }
+        drawing = false;
+        if (rectStart != null) {
+            val item = palette.getSelected();
+            val area = rect;
+            cancelRect();
+            if (item.applyArea(panel.getMap(), area)) {
+                log.debug("Applied {} to {}", item, area);
+                onChange.run();
+            }
+        }
+        showPreview(e.getX(), e.getY());
+    }
+
+    @Override
+    public void mouseMoved(MouseEvent e) {
+        showPreview(e.getX(), e.getY());
+    }
+
+    @Override
+    public void mouseExited(MouseEvent e) {
+        if (!drawing && rectStart == null) {
+            HoverPreview.clear(panel);
+        }
+    }
+
+    private void startTool(int px, int py) {
+        switch (palette.getTool()) {
+            case DRAG_AND_DROP -> {
+            }
+            case DRAW -> {
+                drawing = true;
+                lastX = px;
+                lastY = py;
+                paintAt(px, py);
+            }
+            case RECTANGLE -> panel.getRenderer().tileAt(px, py).ifPresent(tile -> {
+                rectStart = tile;
+                rect = new TileRect(tile, tile);
+                HoverPreview.show(panel, rect, palette.getSelected().kind == PaletteItem.Kind.EDGE);
             });
         }
+    }
+
+    /**
+     * Paints along the line between two pixels, so fast mouse moves leave no gaps.
+     * Sampled at a quarter tile, which hits every tile and every border the line crosses closely enough.
+     */
+    private void drawLine(int x1, int y1, int x2, int y2) {
+        int step = Math.max(1, panel.getRenderer().tileSize() / 4);
+        int samples = Math.max(1, (int) Math.ceil(Math.hypot(x2 - x1, y2 - y1) / step));
+        val item = palette.getSelected();
+        val horizontal = Math.abs(x2 - x1) >= Math.abs(y2 - y1);
+        for (int i = 1; i <= samples; i++) {
+            int px = x1 + (x2 - x1) * i / samples;
+            int py = y1 + (y2 - y1) * i / samples;
+            if (item.kind == PaletteItem.Kind.EDGE) {
+                // borders along the stroke direction, so a wobbly drag still gives a straight wall
+                panel.getRenderer().tileAt(px, py).ifPresent(tile -> apply(item, borderAlong(tile, px, py, horizontal)));
+            } else {
+                paintAt(px, py);
+            }
+        }
+    }
+
+    /** The horizontal (N/S) or vertical (W/E) border of the tile closest to the pixel. */
+    private EditTarget borderAlong(Point tile, int px, int py, boolean horizontal) {
+        int size = panel.getRenderer().tileSize();
+        if (horizontal) {
+            int ly = py - tile.y() * size;
+            return new EditTarget(tile, ly < size / 2 ? Direction.N : Direction.S);
+        }
+        int lx = px - tile.x() * size;
+        return new EditTarget(tile, lx < size / 2 ? Direction.W : Direction.E);
+    }
+
+    private void paintAt(int px, int py) {
+        val item = palette.getSelected();
+        item.targetAt(panel.getRenderer(), px, py).ifPresent(target -> apply(item, target));
+    }
+
+    private void apply(PaletteItem item, EditTarget target) {
+        if (item.apply(panel.getMap(), target)) {
+            log.debug("Drew {} at {}", item, target);
+            onChange.run();
+        }
+    }
+
+    /** Shows what the current tool would change at the pixel. */
+    private void showPreview(int px, int py) {
+        val renderer = panel.getRenderer();
+        switch (palette.getTool()) {
+            case DRAG_AND_DROP -> HoverPreview.clear(panel);
+            case DRAW -> HoverPreview.show(panel, palette.getSelected().targetAt(renderer, px, py).orElse(null));
+            case RECTANGLE -> {
+                if (rectStart == null) {
+                    HoverPreview.show(panel, renderer.tileAt(px, py)
+                            .map(tile -> new TileRect(tile, tile))
+                            .orElse(null), palette.getSelected().kind == PaletteItem.Kind.EDGE);
+                }
+            }
+        }
+    }
+
+    /** The tile under the pixel, or the nearest tile at the map border if the pixel is outside the map. */
+    private Point clampedTileAt(int px, int py) {
+        val map = panel.getMap();
+        int size = panel.getRenderer().tileSize();
+        int x = Math.clamp(Math.floorDiv(px, size), 0, map.width() - 1);
+        int y = Math.clamp(Math.floorDiv(py, size), 0, map.height() - 1);
+        return new Point(x, y);
+    }
+
+    private void cancelRect() {
+        rectStart = null;
+        rect = null;
+        HoverPreview.clear(panel);
+    }
+
+    private void eraseAt(int px, int py) {
+        PaletteItem.ERASER.targetAt(panel.getRenderer(), px, py).ifPresent(target -> {
+            if (PaletteItem.ERASER.apply(panel.getMap(), target)) {
+                log.debug("Erased {}", target);
+                onChange.run();
+            }
+        });
+    }
+
+    private void toggleDoorAt(int px, int py) {
+        panel.getRenderer().sideAt(px, py).ifPresent(s -> {
+            if (panel.getMap().toggleDoor(s.tile(), s.side())) {
+                log.debug("Toggled door on {} side of {}", s.side(), s.tile());
+                onChange.run();
+            }
+        });
     }
 }

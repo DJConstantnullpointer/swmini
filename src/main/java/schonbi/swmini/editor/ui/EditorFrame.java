@@ -14,6 +14,7 @@ import javax.swing.JOptionPane;
 import javax.swing.JScrollPane;
 import javax.swing.KeyStroke;
 import java.awt.BorderLayout;
+import java.awt.Cursor;
 import java.awt.event.ActionEvent;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
@@ -37,9 +38,12 @@ public class EditorFrame extends JFrame {
 
     public EditorFrame() {
         mapPanel = new MapPanel(newMap());
-        val palette = new PalettePanel(() -> MapDropHandler.clearHover(mapPanel));
+        val palette = new PalettePanel(() -> HoverPreview.clear(mapPanel), () -> HoverPreview.clear(mapPanel));
+        mapPanel.setCursor(Cursor.getPredefinedCursor(Cursor.CROSSHAIR_CURSOR));
         MapDropHandler.install(mapPanel, palette, this::markDirty);
-        mapPanel.addMouseListener(new EditorMouseHandler(mapPanel, this::markDirty));
+        val mouseHandler = new EditorMouseHandler(mapPanel, palette, this::markDirty);
+        mapPanel.addMouseListener(mouseHandler);
+        mapPanel.addMouseMotionListener(mouseHandler);
 
         setLayout(new BorderLayout());
         add(palette, BorderLayout.WEST);
