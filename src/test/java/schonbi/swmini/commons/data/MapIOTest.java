@@ -19,7 +19,7 @@ class MapIOTest {
                 "p#..",
                 "..dl");
         map.setEdge(new Point(0, 0), N, Edge.WALL);
-        map.setEdge(new Point(1, 0), E, Edge.door(false));
+        map.setEdge(new Point(0, 2), E, Edge.door(false));
         map.setEdge(new Point(2, 1), W, Edge.door(true));
         map.setEdge(new Point(1, 1), S, Edge.WALL);
         // boundary edges on the bottom and right side
@@ -27,6 +27,21 @@ class MapIOTest {
         map.setEdge(new Point(0, 2), S, Edge.door(true));
 
         assertEquals(map, MapIO.fromJson(MapIO.toJson(map)));
+    }
+
+    @Test
+    void doorIsOpenIfAnySegmentIsStoredOpen() {
+        val map = MapIO.fromJson("""
+                {"width": 3, "height": 1, "tiles": ["..."],
+                 "edges": [
+                   {"x": 0, "y": 0, "side": "N", "type": "DOOR", "open": false},
+                   {"x": 1, "y": 0, "side": "N", "type": "DOOR", "open": true},
+                   {"x": 2, "y": 0, "side": "S", "type": "DOOR", "open": false}
+                 ]}
+                """);
+        assertEquals(Edge.door(true), map.edge(new Point(0, 0), N));
+        assertEquals(Edge.door(true), map.edge(new Point(1, 0), N));
+        assertEquals(Edge.door(false), map.edge(new Point(2, 0), S), "a separate door keeps its state");
     }
 
     @Test
@@ -39,7 +54,7 @@ class MapIOTest {
                    {"x": 1, "y": 0, "side": "S", "type": "DOOR", "open": true}
                  ]}
                 """);
-        assertEquals(Terrain.WALL, map.terrain(new Point(2, 0)));
+        assertEquals(Terrain.LARGE_OBJECT, map.terrain(new Point(2, 0)));
         assertEquals(Terrain.LOW_OBJECT, map.terrain(new Point(0, 1)));
         assertEquals(Terrain.PITFALL, map.terrain(new Point(1, 1)));
         assertEquals(Terrain.DIFFICULT, map.terrain(new Point(2, 1)));

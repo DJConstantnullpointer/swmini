@@ -3,6 +3,7 @@ package schonbi.swmini.commons.map;
 import lombok.val;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.OptionalInt;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -118,5 +119,82 @@ class GameMapTest {
         assertEquals(OptionalInt.of(4), difficult.stepCost(ORIGIN, SE), "diagonal onto difficult");
         val low = TestMaps.of("..", ".l");
         assertEquals(OptionalInt.of(4), low.stepCost(ORIGIN, SE), "diagonal onto low object");
+    }
+
+    @Test
+    void doorSegmentsInLineFormOneDoor() {
+        val map = new GameMap(5, 3);
+        for (int x = 1; x <= 3; x++) {
+            map.setEdge(new Point(x, 1), N, Edge.door(false));
+        }
+        map.setEdge(new Point(1, 1), W, Edge.door(false)); // perpendicular: a separate door
+
+        assertEquals(List.of(new TileSide(new Point(1, 1), N), new TileSide(new Point(2, 1), N),
+                new TileSide(new Point(3, 1), N)), map.door(new Point(2, 0), S));
+        assertEquals(1, map.door(new Point(0, 1), E).size());
+        assertTrue(map.door(ORIGIN, N).isEmpty());
+
+        assertTrue(map.toggleDoor(new Point(3, 1), N));
+        for (int x = 1; x <= 3; x++) {
+            assertTrue(map.edge(new Point(x, 1), N).open(), "whole door opens");
+        }
+        assertFalse(map.edge(new Point(1, 1), W).open(), "other door untouched");
+    }
+
+    @Test
+    void doorsNeedWallEndsAtBothCorners() {
+        val map = new GameMap(5, 3);
+        map.setEdge(new Point(0, 1), N, Edge.WALL);           // collinear wall at the left end
+        map.setEdge(new Point(3, 0), W, Edge.WALL);           // perpendicular wall at the right end
+        val door = List.of(new TileSide(new Point(1, 1), N), new TileSide(new Point(2, 1), N));
+
+        assertFalse(map.canPlaceDoors(door.subList(0, 1)));
+        assertTrue(map.canPlaceDoors(door));
+        assertTrue(map.placeDoors(door, true));
+        assertEquals(Edge.door(true), map.edge(new Point(2, 0), S));
+
+        val lone = List.of(new TileSide(new Point(4, 2), S));
+        assertFalse(map.placeDoors(lone, false));
+        assertEquals(Edge.NONE, map.edge(new Point(4, 2), S));
+    }
+
+    @Test
+    void rejectedDoorSegmentsKeepWhatWasThere() {
+        val map = new GameMap(5, 3);
+        map.setEdge(new Point(2, 1), N, Edge.WALL);
+        assertFalse(map.placeDoors(List.of(new TileSide(new Point(2, 1), N)), false));
+        assertEquals(Edge.WALL, map.edge(new Point(2, 1), N));
+    }
+
+    @Test
+    void normalizeOpensWholeDoorIfOneSegmentIsOpen() {
+        val map = new GameMap(4, 1);
+        map.setEdge(new Point(0, 0), S, Edge.door(false));
+        map.setEdge(new Point(1, 0), S, Edge.door(true));
+        map.setEdge(new Point(3, 0), S, Edge.door(false));
+        map.normalizeDoors();
+        assertTrue(map.edge(new Point(0, 0), S).open());
+        assertFalse(map.edge(new Point(3, 0), S).open(), "not connected");
+    }
+
+    @Test
+    void largeObjectsBlockDiagonalSteps() {
+        val map = TestMaps.of(
+                ".#",
+                "..");
+        assertFalse(map.canStep(new Point(0, 0), E));
+        assertFalse(map.canStep(new Point(0, 1), NE));
+        assertFalse(map.canStep(new Point(0, 0), SE), "cuts past the large object");
+    }
+
+    @Test
+    void copyIsDeep() {
+        val map = new GameMap(2, 2);
+        val copy = map.copy();
+        assertEquals(map, copy);
+        copy.setTerrain(ORIGIN, Terrain.PITFALL);
+        copy.setEdge(ORIGIN, E, Edge.WALL);
+        assertEquals(Terrain.FREE, map.terrain(ORIGIN));
+        assertEquals(Edge.NONE, map.edge(ORIGIN, E));
     }
 }

@@ -14,7 +14,8 @@ public enum Terrain {
     LOW_OBJECT('l', Color.GREEN, 2, true),
     DIFFICULT('d', Color.YELLOW, 2, true),
     PITFALL('p', Color.ORANGE, 1, true),
-    WALL('#', Color.MAGENTA, 0, false);
+    /** Furniture, pillars, rubble and the like: blocks movement like a wall, but sits on tiles. */
+    LARGE_OBJECT('#', Color.MAGENTA, 0, false);
 
     public final char code;
     /** Color used to mark the tile, or null if the tile is not marked (free terrain). */

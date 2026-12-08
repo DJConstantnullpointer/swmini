@@ -12,9 +12,12 @@ import schonbi.swmini.editor.palette.PaletteItem;
 import schonbi.swmini.editor.palette.Tool;
 
 import javax.swing.SwingUtilities;
+import java.awt.Toolkit;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Direct mouse editing on the map.
@@ -52,6 +55,12 @@ public class EditorMouseHandler extends MouseAdapter {
     private int lineX;
     private int lineY;
     private List<EditTarget> line = List.of();
+    /**
+     * Door segments collected while drawing with a door item, or null. Doors are placed as a whole when the
+     * stroke ends, because a door is only allowed between two wall ends, which single segments of a longer
+     * door are not.
+     */
+    private Set<EditTarget> doorStroke;
 
     @Override
     public void mousePressed(MouseEvent e) {
@@ -75,7 +84,11 @@ public class EditorMouseHandler extends MouseAdapter {
             drawLine(lastX, lastY, e.getX(), e.getY());
             lastX = e.getX();
             lastY = e.getY();
-            showPreview(e.getX(), e.getY());
+            if (doorStroke != null) {
+                HoverPreview.show(panel, List.copyOf(doorStroke));
+            } else {
+                showPreview(e.getX(), e.getY());
+            }
         } else if (rectStart != null) {
             rect = new TileRect(rectStart, panel.getRenderer().nearestTile(e.getX(), e.getY()));
             HoverPreview.show(panel, rect, palette.getSelected().kind == PaletteItem.Kind.EDGE);
@@ -91,23 +104,29 @@ public class EditorMouseHandler extends MouseAdapter {
             return;
         }
         drawing = false;
+        val item = palette.getSelected();
+        if (doorStroke != null) {
+            val targets = List.copyOf(doorStroke);
+            doorStroke = null;
+            HoverPreview.clear(panel);
+            applyAll(item, targets);
+        }
         if (rectStart != null) {
-            val item = palette.getSelected();
             val area = rect;
             cancelRect();
+            val rejected = item.isDoor() && item.isRejected(panel.getMap(), PaletteItem.outline(area));
             if (item.applyArea(panel.getMap(), area)) {
                 log.debug("Applied {} to {}", item, area);
                 onChange.run();
             }
+            if (rejected) {
+                reject(item);
+            }
         }
         if (lining) {
-            val item = palette.getSelected();
             val targets = line;
             cancelLine();
-            if (item.applyAll(panel.getMap(), targets)) {
-                log.debug("Applied {} to a line of {}", item, targets.size());
-                onChange.run();
-            }
+            applyAll(item, targets);
         }
         showPreview(e.getX(), e.getY());
     }
@@ -132,6 +151,7 @@ public class EditorMouseHandler extends MouseAdapter {
                 drawing = true;
                 lastX = px;
                 lastY = py;
+                doorStroke = palette.getSelected().isDoor() ? new LinkedHashSet<>() : null;
                 paintAt(px, py);
             }
             case LINE -> palette.getSelected().targetAt(panel.getRenderer(), px, py).ifPresent(start -> {
@@ -163,7 +183,8 @@ public class EditorMouseHandler extends MouseAdapter {
             int py = y1 + (y2 - y1) * i / samples;
             if (item.kind == PaletteItem.Kind.EDGE) {
                 // borders along the stroke direction, so a wobbly drag still gives a straight wall
-                panel.getRenderer().tileAt(px, py).ifPresent(tile -> apply(item, borderAlong(tile, px, py, horizontal)));
+                panel.getRenderer().tileAt(px, py)
+                        .ifPresent(tile -> apply(item, borderAlong(tile, px, py, horizontal)));
             } else {
                 paintAt(px, py);
             }
@@ -187,10 +208,31 @@ public class EditorMouseHandler extends MouseAdapter {
     }
 
     private void apply(PaletteItem item, EditTarget target) {
+        if (doorStroke != null) {
+            doorStroke.add(target);
+            return;
+        }
         if (item.apply(panel.getMap(), target)) {
             log.debug("Drew {} at {}", item, target);
             onChange.run();
         }
+    }
+
+    /** Applies the item to all targets as one edit; tells the user if a placement rule rejected part of it. */
+    private void applyAll(PaletteItem item, List<EditTarget> targets) {
+        val rejected = item.isRejected(panel.getMap(), targets);
+        if (item.applyAll(panel.getMap(), targets)) {
+            log.debug("Applied {} to {} targets", item, targets.size());
+            onChange.run();
+        }
+        if (rejected) {
+            reject(item);
+        }
+    }
+
+    static void reject(PaletteItem item) {
+        log.info("{} not placed: doors can only be placed between the ends of two wall edges", item.label);
+        Toolkit.getDefaultToolkit().beep();
     }
 
     /** Shows what the current tool would change at the pixel. */

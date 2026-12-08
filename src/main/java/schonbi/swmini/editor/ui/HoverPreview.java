@@ -2,8 +2,8 @@ package schonbi.swmini.editor.ui;
 
 import lombok.val;
 import schonbi.swmini.commons.draw.MapPanel;
-import schonbi.swmini.commons.draw.MapRenderer;
 import schonbi.swmini.commons.map.TileRect;
+import schonbi.swmini.commons.map.TileSide;
 import schonbi.swmini.editor.palette.EditTarget;
 
 import java.util.List;
@@ -28,7 +28,7 @@ final class HoverPreview {
         renderer.setHoverTiles(targets.stream().filter(t -> !t.isBorder()).map(EditTarget::tile).toList());
         renderer.setHoverSides(targets.stream()
                 .filter(EditTarget::isBorder)
-                .map(t -> new MapRenderer.TileSide(t.tile(), t.side()))
+                .map(t -> new TileSide(t.tile(), t.side()))
                 .toList());
         panel.repaint();
     }

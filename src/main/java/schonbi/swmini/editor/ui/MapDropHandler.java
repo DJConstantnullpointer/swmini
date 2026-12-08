@@ -14,6 +14,7 @@ import java.awt.dnd.DropTargetDragEvent;
 import java.awt.dnd.DropTargetDropEvent;
 import java.awt.dnd.DropTargetEvent;
 import java.io.IOException;
+import java.util.List;
 import java.util.TooManyListenersException;
 
 /**
@@ -86,9 +87,13 @@ public class MapDropHandler extends TransferHandler {
         if (target.isEmpty()) {
             return false;
         }
+        val rejected = item.isRejected(panel.getMap(), List.of(target.get()));
         if (item.apply(panel.getMap(), target.get())) {
             log.debug("Applied {} to {}", item, target.get());
             onChange.run();
+        }
+        if (rejected) {
+            EditorMouseHandler.reject(item);
         }
         return true;
     }

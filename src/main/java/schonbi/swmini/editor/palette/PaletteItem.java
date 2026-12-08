@@ -10,6 +10,7 @@ import schonbi.swmini.commons.map.Point;
 import schonbi.swmini.commons.map.Terrain;
 import schonbi.swmini.commons.map.TileLine;
 import schonbi.swmini.commons.map.TileRect;
+import schonbi.swmini.commons.map.TileSide;
 
 import java.awt.BasicStroke;
 import java.awt.Color;
@@ -29,7 +30,7 @@ public enum PaletteItem {
     LOW_OBJECT("Low object", Kind.TILE, Terrain.LOW_OBJECT, null),
     DIFFICULT("Difficult terrain", Kind.TILE, Terrain.DIFFICULT, null),
     PITFALL("Pitfall", Kind.TILE, Terrain.PITFALL, null),
-    WALL_TILE("Wall tile", Kind.TILE, Terrain.WALL, null),
+    LARGE_OBJECT("Large object", Kind.TILE, Terrain.LARGE_OBJECT, null),
     WALL_EDGE("Wall (edge)", Kind.EDGE, null, Edge.WALL),
     DOOR_CLOSED("Door (closed)", Kind.EDGE, null, Edge.door(false)),
     DOOR_OPEN("Door (open)", Kind.EDGE, null, Edge.door(true)),
@@ -70,6 +71,9 @@ public enum PaletteItem {
      * @return true if the map changed
      */
     public boolean apply(GameMap map, EditTarget target) {
+        if (isDoor()) {
+            return map.placeDoors(List.of(border(target)), edge.open());
+        }
         return switch (kind) {
             case TILE -> setTerrain(map, target, terrain);
             case EDGE -> setEdge(map, target, edge);
@@ -126,6 +130,11 @@ public enum PaletteItem {
      * @return true if the map changed
      */
     public boolean applyAll(GameMap map, List<EditTarget> targets) {
+        if (isDoor()) {
+            // as one edit, so a door several segments long can be placed even though its single segments
+            // do not each lie between two wall ends
+            return map.placeDoors(targets.stream().map(PaletteItem::border).toList(), edge.open());
+        }
         boolean changed = false;
         for (val target : targets) {
             changed |= apply(map, target);
@@ -148,11 +157,7 @@ public enum PaletteItem {
                     changed |= setTerrain(map, EditTarget.tile(p), terrain);
                 }
             }
-            case EDGE -> {
-                for (val target : outline(area)) {
-                    changed |= setEdge(map, target, edge);
-                }
-            }
+            case EDGE -> changed = applyAll(map, outline(area));
             case ERASER -> {
                 for (val p : area.points()) {
                     changed |= setTerrain(map, EditTarget.tile(p), Terrain.FREE);
@@ -169,7 +174,7 @@ public enum PaletteItem {
     }
 
     /** The borders around a rectangle, as sides of the tiles just inside it. */
-    private static List<EditTarget> outline(TileRect area) {
+    public static List<EditTarget> outline(TileRect area) {
         List<EditTarget> targets = new ArrayList<>();
         for (int x = area.minX(); x <= area.maxX(); x++) {
             targets.add(new EditTarget(new Point(x, area.minY()), Direction.N));
@@ -180,6 +185,25 @@ public enum PaletteItem {
             targets.add(new EditTarget(new Point(area.maxX(), y), Direction.E));
         }
         return targets;
+    }
+
+    /** Whether this item places doors, which are only allowed between the ends of two wall edges. */
+    public boolean isDoor() {
+        return edge != null && edge.isDoor();
+    }
+
+    /**
+     * Whether this item cannot be applied to all the targets because of a placement rule (doors must lie
+     * between two wall ends), as opposed to simply having nothing to change. Lets the editor tell the user.
+     */
+    public boolean isRejected(GameMap map, List<EditTarget> targets) {
+        return isDoor() && !targets.isEmpty()
+                && !map.canPlaceDoors(targets.stream().map(PaletteItem::border).toList());
+    }
+
+    private static TileSide border(EditTarget target) {
+        Objects.requireNonNull(target.side(), "edge items need a border target");
+        return new TileSide(target.tile(), target.side());
     }
 
     private static boolean setTerrain(GameMap map, EditTarget target, Terrain terrain) {
@@ -208,6 +232,10 @@ public enum PaletteItem {
             int m = size / 6;
             switch (kind) {
                 case TILE -> {
+                    if (terrain == Terrain.LARGE_OBJECT) {
+                        g.setColor(new Color(128, 128, 128, 60));
+                        g.fillRect(m, m, size - 2 * m, size - 2 * m);
+                    }
                     g.setStroke(new BasicStroke(2f));
                     g.setColor(terrain.color);
                     g.drawRect(m, m, size - 2 * m, size - 2 * m);

@@ -90,6 +90,8 @@ public final class MapIO {
             for (int i = 0; edges != null && i < edges.length(); i++) {
                 readEdge(map, edges.getJSONObject(i), i);
             }
+            // a door whose segments were stored with different states is open if any segment is
+            map.normalizeDoors();
             log.debug("Parsed {}x{} map with {} edge features", width, height, edges == null ? 0 : edges.length());
             return map;
         } catch (JSONException e) {

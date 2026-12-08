@@ -30,7 +30,7 @@ class PaletteItemTest {
                 {PaletteItem.LOW_OBJECT, Terrain.LOW_OBJECT},
                 {PaletteItem.DIFFICULT, Terrain.DIFFICULT},
                 {PaletteItem.PITFALL, Terrain.PITFALL},
-                {PaletteItem.WALL_TILE, Terrain.WALL},
+                {PaletteItem.LARGE_OBJECT, Terrain.LARGE_OBJECT},
         };
         for (val row : expected) {
             val map = map();
@@ -48,6 +48,9 @@ class PaletteItemTest {
         };
         for (val row : expected) {
             val map = map();
+            // walls ending at both corners of the border, so doors are allowed there
+            map.setEdge(new Point(1, 0), E, Edge.WALL);
+            map.setEdge(new Point(1, 2), E, Edge.WALL);
             assertTrue(((PaletteItem) row[0]).apply(map, new EditTarget(CENTER, E)));
             assertEquals(row[1], map.edge(CENTER, E), row[0].toString());
             assertEquals(row[1], map.edge(new Point(2, 1), W), "neighbour sees " + row[0]);
@@ -114,10 +117,10 @@ class PaletteItemTest {
         val map = new GameMap(4, 4);
         val area = new TileRect(new Point(1, 1), new Point(2, 2));
         PaletteItem.PITFALL.applyArea(map, area);
-        PaletteItem.DOOR_CLOSED.applyArea(map, area);
-        map.setEdge(new Point(1, 1), E, Edge.WALL);
+        PaletteItem.WALL_EDGE.applyArea(map, area);
+        map.setEdge(new Point(1, 1), E, Edge.door(false));
         map.setEdge(new Point(0, 0), N, Edge.WALL);
-        map.setTerrain(new Point(3, 3), Terrain.WALL);
+        map.setTerrain(new Point(3, 3), Terrain.LARGE_OBJECT);
 
         assertTrue(PaletteItem.ERASER.applyArea(map, area));
         for (val p : area.points()) {
@@ -127,7 +130,7 @@ class PaletteItemTest {
             }
         }
         assertEquals(Edge.WALL, map.edge(new Point(0, 0), N), "outside the area");
-        assertEquals(Terrain.WALL, map.terrain(new Point(3, 3)), "outside the area");
+        assertEquals(Terrain.LARGE_OBJECT, map.terrain(new Point(3, 3)), "outside the area");
         assertFalse(PaletteItem.ERASER.applyArea(map, area));
     }
 
@@ -190,6 +193,49 @@ class PaletteItemTest {
             assertEquals(Terrain.FREE, map.terrain(new Point(x, 3)));
         }
         assertEquals(Edge.WALL, map.edge(new Point(4, 1), N));
+    }
+
+    @Test
+    void doorsOnlyBetweenWallEnds() {
+        val map = new GameMap(6, 3);
+        // wall, gap of 3, wall along the top of row 1
+        map.setEdge(new Point(0, 1), N, Edge.WALL);
+        map.setEdge(new Point(4, 1), N, Edge.WALL);
+        val gap = List.of(new EditTarget(new Point(1, 1), N), new EditTarget(new Point(2, 1), N),
+                new EditTarget(new Point(3, 1), N));
+
+        assertTrue(PaletteItem.DOOR_CLOSED.isRejected(map, gap.subList(0, 1)),
+                "one segment does not reach the far wall");
+        assertFalse(PaletteItem.DOOR_CLOSED.apply(map, gap.getFirst()));
+        assertEquals(Edge.NONE, map.edge(new Point(1, 1), N));
+
+        assertFalse(PaletteItem.DOOR_CLOSED.isRejected(map, gap));
+        assertTrue(PaletteItem.DOOR_CLOSED.applyAll(map, gap));
+        assertEquals(3, map.door(new Point(2, 1), N).size());
+
+        assertTrue(PaletteItem.DOOR_OPEN.isRejected(map, List.of(new EditTarget(new Point(5, 2), S))), "in the open");
+    }
+
+    @Test
+    void placingADoorSegmentSetsTheWholeDoor() {
+        val map = new GameMap(6, 3);
+        map.setEdge(new Point(0, 1), N, Edge.WALL);
+        map.setEdge(new Point(4, 1), N, Edge.WALL);
+        PaletteItem.DOOR_CLOSED.applyAll(map, PaletteItem.gridLine(new Point(1, 1), new Point(4, 1)));
+
+        assertTrue(PaletteItem.DOOR_OPEN.apply(map, new EditTarget(new Point(2, 1), N)));
+        for (int x = 1; x <= 3; x++) {
+            assertEquals(Edge.door(true), map.edge(new Point(x, 1), N));
+        }
+        assertFalse(PaletteItem.DOOR_OPEN.apply(map, new EditTarget(new Point(3, 1), N)), "already open");
+    }
+
+    @Test
+    void rectangleOfDoorsIsRejected() {
+        val map = new GameMap(4, 4);
+        val area = new TileRect(new Point(1, 1), new Point(2, 2));
+        assertTrue(PaletteItem.DOOR_CLOSED.isRejected(map, PaletteItem.outline(area)));
+        assertFalse(PaletteItem.DOOR_CLOSED.applyArea(map, area));
     }
 
     @Test

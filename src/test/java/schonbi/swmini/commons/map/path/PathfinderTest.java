@@ -58,7 +58,7 @@ class PathfinderTest {
         val path = Pathfinder.findPath(map, p(0, 0), p(2, 0)).orElseThrow();
         // diagonals next to the wall tile are not allowed, so: down 2, right 2, up 2
         assertEquals(6, path.cost());
-        assertTrue(path.steps().stream().noneMatch(s -> map.terrain(s) == Terrain.WALL));
+        assertTrue(path.steps().stream().noneMatch(s -> map.terrain(s) == Terrain.LARGE_OBJECT));
     }
 
     @Test

@@ -8,7 +8,9 @@ import schonbi.swmini.commons.map.Edge;
 import schonbi.swmini.commons.map.EdgeType;
 import schonbi.swmini.commons.map.GameMap;
 import schonbi.swmini.commons.map.Point;
+import schonbi.swmini.commons.map.Terrain;
 import schonbi.swmini.commons.map.TileRect;
+import schonbi.swmini.commons.map.TileSide;
 import schonbi.swmini.commons.map.path.Path;
 
 import java.awt.BasicStroke;
@@ -17,8 +19,10 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Draws a {@link GameMap}: terrain fill, grid outline per tile, walls and doors on borders,
@@ -27,10 +31,8 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public final class MapRenderer implements Drawable {
 
-    /** A tile side, used to address a border by pixel position. */
-    public record TileSide(Point tile, Direction side) {}
-
     private static final Color GRID = new Color(200, 200, 200);
+    private static final Color LARGE_OBJECT_FILL = new Color(128, 128, 128, 60);
     /** Thickness of the neutral grid lines in pixels. */
     private static final int GRID_WIDTH = 1;
     /**
@@ -148,40 +150,76 @@ public final class MapRenderer implements Drawable {
     }
 
     /**
-     * Tiles are not filled: every tile gets a neutral {@link #GRID_WIDTH} px grid line, and tiles with a marked
-     * terrain have their grid line drawn over in the terrain color ({@link #TERRAIN_WIDTH} px), so each tile
-     * is recognizable by its edges.
-     * Grid lines are shared, so where two marked tiles meet the one drawn later wins. Drawn as filled pixel
-     * rectangles so the lines stay crisp.
+     * Terrain is drawn as objects: tiles of the same terrain that touch form one object, and only the outline
+     * of the object is drawn in the terrain color ({@link #TERRAIN_WIDTH} px). Inside an object, and on free
+     * terrain, only the neutral {@link #GRID_WIDTH} px grid is drawn. Large objects are filled with a light
+     * transparent gray and have no grid inside, so they look solid and are not mistaken for rooms enclosed by
+     * wall edges. Drawn as filled pixel rectangles so the lines stay crisp.
      */
     private void drawTiles(Graphics2D g) {
         g.setColor(GRID);
+        for (int y = 0; y <= map.height(); y++) {
+            for (int x = 0; x < map.width(); x++) {
+                if (!insideLargeObject(new Point(x, y - 1), new Point(x, y))) {
+                    drawLine(g, new Point(x, y), Direction.N, GRID_WIDTH);
+                }
+            }
+        }
+        for (int y = 0; y < map.height(); y++) {
+            for (int x = 0; x <= map.width(); x++) {
+                if (!insideLargeObject(new Point(x - 1, y), new Point(x, y))) {
+                    drawLine(g, new Point(x, y), Direction.W, GRID_WIDTH);
+                }
+            }
+        }
+        g.setColor(LARGE_OBJECT_FILL);
         for (int y = 0; y < map.height(); y++) {
             for (int x = 0; x < map.width(); x++) {
-                drawOutline(g, x, y, GRID_WIDTH);
+                if (map.terrain(new Point(x, y)) == Terrain.LARGE_OBJECT) {
+                    g.fillRect(x * tileSize, y * tileSize, tileSize, tileSize);
+                }
             }
         }
         for (int y = 0; y < map.height(); y++) {
             for (int x = 0; x < map.width(); x++) {
-                val color = map.terrain(new Point(x, y)).color;
-                if (color == null) {
+                val p = new Point(x, y);
+                val terrain = map.terrain(p);
+                if (terrain.color == null) {
                     continue;
                 }
-                g.setColor(color);
-                drawOutline(g, x, y, TERRAIN_WIDTH);
+                g.setColor(terrain.color);
+                for (val side : Direction.CARDINALS) {
+                    val neighbour = p.step(side);
+                    if (!map.inBounds(neighbour) || map.terrain(neighbour) != terrain) {
+                        drawLine(g, p, side, TERRAIN_WIDTH);
+                    }
+                }
             }
         }
     }
 
-    /** The four lines around a tile, each {@code width} pixels thick, in the current color. */
-    private void drawOutline(Graphics2D g, int x, int y, int width) {
-        int left = x * tileSize;
-        int top = y * tileSize;
+    /** Whether the border between two tiles lies inside a large object (both tiles on the map and large objects). */
+    private boolean insideLargeObject(Point a, Point b) {
+        return map.inBounds(a) && map.inBounds(b)
+                && map.terrain(a) == Terrain.LARGE_OBJECT && map.terrain(b) == Terrain.LARGE_OBJECT;
+    }
+
+    /**
+     * Draws one side of a tile as a line {@code width} pixels thick in the current color. Tile p may lie just
+     * outside the map, so the lines on the bottom and right boundary can be drawn as N/W sides.
+     * The line at pixel coordinate c covers pixels c to c + width - 1 and includes both corners.
+     */
+    private void drawLine(Graphics2D g, Point p, Direction side, int width) {
+        int left = p.x() * tileSize;
+        int top = p.y() * tileSize;
         int length = tileSize + width;
-        g.fillRect(left, top, length, width);
-        g.fillRect(left, top + tileSize, length, width);
-        g.fillRect(left, top, width, length);
-        g.fillRect(left + tileSize, top, width, length);
+        switch (side) {
+            case N -> g.fillRect(left, top, length, width);
+            case S -> g.fillRect(left, top + tileSize, length, width);
+            case W -> g.fillRect(left, top, width, length);
+            case E -> g.fillRect(left + tileSize, top, width, length);
+            default -> throw new IllegalArgumentException(side.name());
+        }
     }
 
     private void drawReachable(Graphics2D g) {
@@ -197,24 +235,38 @@ public final class MapRenderer implements Drawable {
 
     private void drawEdges(Graphics2D g) {
         g.setStroke(edgeStroke());
+        Set<TileSide> drawnDoors = new HashSet<>();
         for (int y = 0; y < map.height(); y++) {
             for (int x = 0; x < map.width(); x++) {
                 val p = new Point(x, y);
-                drawEdge(g, p, Direction.N);
-                drawEdge(g, p, Direction.W);
+                drawEdge(g, p, Direction.N, drawnDoors);
+                drawEdge(g, p, Direction.W, drawnDoors);
                 if (y == map.height() - 1) {
-                    drawEdge(g, p, Direction.S);
+                    drawEdge(g, p, Direction.S, drawnDoors);
                 }
                 if (x == map.width() - 1) {
-                    drawEdge(g, p, Direction.E);
+                    drawEdge(g, p, Direction.E, drawnDoors);
                 }
             }
         }
     }
 
-    private void drawEdge(Graphics2D g, Point p, Direction side) {
-        Edge edge = map.edge(p, side);
-        if (edge.type() == EdgeType.NONE) {
+    /**
+     * Draws the feature on one border. A door is drawn once as a whole (all its segments as one line, so an
+     * open door has one gap in its middle); {@code drawnDoors} collects the segments already drawn.
+     */
+    private void drawEdge(Graphics2D g, Point p, Direction side, Set<TileSide> drawnDoors) {
+        val edge = map.edge(p, side);
+        if (edge.type() == EdgeType.NONE || drawnDoors.contains(new TileSide(p, side))) {
+            return;
+        }
+        if (edge.isDoor()) {
+            val door = map.door(p, side);
+            drawnDoors.addAll(door);
+            val first = borderLine(door.getFirst().tile(), door.getFirst().side());
+            val last = borderLine(door.getLast().tile(), door.getLast().side());
+            val open = door.stream().anyMatch(s -> map.edge(s.tile(), s.side()).open());
+            paintEdgeLine(g, Edge.door(open), first[0], first[1], last[2], last[3]);
             return;
         }
         val l = borderLine(p, side);

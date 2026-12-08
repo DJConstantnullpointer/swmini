@@ -4,6 +4,7 @@ import lombok.val;
 import org.junit.jupiter.api.Test;
 import schonbi.swmini.commons.map.GameMap;
 import schonbi.swmini.commons.map.Point;
+import schonbi.swmini.commons.map.TileSide;
 
 import java.util.Optional;
 
@@ -28,10 +29,10 @@ class MapRendererTest {
         int left = TILE;
         int top = TILE;
         int mid = TILE / 2;
-        assertEquals(Optional.of(new MapRenderer.TileSide(tile, N)), renderer.sideAt(left + mid, top + 2));
-        assertEquals(Optional.of(new MapRenderer.TileSide(tile, E)), renderer.sideAt(left + TILE - 2, top + mid));
-        assertEquals(Optional.of(new MapRenderer.TileSide(tile, S)), renderer.sideAt(left + mid, top + TILE - 1));
-        assertEquals(Optional.of(new MapRenderer.TileSide(tile, W)), renderer.sideAt(left + 4, top + mid));
+        assertEquals(Optional.of(new TileSide(tile, N)), renderer.sideAt(left + mid, top + 2));
+        assertEquals(Optional.of(new TileSide(tile, E)), renderer.sideAt(left + TILE - 2, top + mid));
+        assertEquals(Optional.of(new TileSide(tile, S)), renderer.sideAt(left + mid, top + TILE - 1));
+        assertEquals(Optional.of(new TileSide(tile, W)), renderer.sideAt(left + 4, top + mid));
     }
 
     @Test
@@ -40,8 +41,8 @@ class MapRendererTest {
         int y = TILE + TILE / 2;    // 12 px from north and south
         assertTrue(renderer.sideAt(x, y).isEmpty(), "default pick distance is 5 px");
         assertTrue(renderer.sideAt(x, y, 7).isEmpty());
-        assertEquals(Optional.of(new MapRenderer.TileSide(new Point(1, 1), W)), renderer.sideAt(x, y, 8));
-        assertEquals(Optional.of(new MapRenderer.TileSide(new Point(1, 1), W)),
+        assertEquals(Optional.of(new TileSide(new Point(1, 1), W)), renderer.sideAt(x, y, 8));
+        assertEquals(Optional.of(new TileSide(new Point(1, 1), W)),
                 renderer.sideAt(x, y, Integer.MAX_VALUE));
     }
 }
