@@ -26,8 +26,6 @@ public final class MapRenderer implements Drawable {
 
     private static final Color GRID = new Color(200, 200, 200);
     private static final Color WALL_EDGE = Color.MAGENTA;
-    private static final float TERRAIN_OUTLINE_WIDTH = 2f;
-    private static final int TERRAIN_OUTLINE_INSET = 2;
     private static final Color DOOR_EDGE = Color.BLUE;
     private static final Color REACHABLE = new Color(0, 120, 255, 70);
     private static final Color PATH = Color.BLACK;
@@ -105,10 +103,14 @@ public final class MapRenderer implements Drawable {
     }
 
     /**
-     * Tiles are not filled: every tile gets a neutral grid line, and tiles with a marked terrain
-     * additionally get an inset outline in the terrain color, so each tile is recognizable by its edges.
+     * Tiles are not filled: every tile gets a neutral 1 px grid line, and tiles with a marked terrain
+     * have their grid line drawn over in the terrain color, so each tile is recognizable by its edges.
+     * Grid lines are shared, so where two marked tiles meet the one drawn later wins. Drawn without antialiasing
+     * so the lines stay crisp single pixels.
      */
     private void drawTiles(Graphics2D g) {
+        var antialiasing = g.getRenderingHint(RenderingHints.KEY_ANTIALIASING);
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF);
         g.setStroke(new BasicStroke(1f));
         g.setColor(GRID);
         for (int y = 0; y < map.height(); y++) {
@@ -116,8 +118,6 @@ public final class MapRenderer implements Drawable {
                 g.drawRect(x * tileSize, y * tileSize, tileSize, tileSize);
             }
         }
-        g.setStroke(new BasicStroke(TERRAIN_OUTLINE_WIDTH));
-        int inset = TERRAIN_OUTLINE_INSET;
         for (int y = 0; y < map.height(); y++) {
             for (int x = 0; x < map.width(); x++) {
                 var color = map.terrain(new Point(x, y)).color;
@@ -125,9 +125,10 @@ public final class MapRenderer implements Drawable {
                     continue;
                 }
                 g.setColor(color);
-                g.drawRect(x * tileSize + inset, y * tileSize + inset, tileSize - 2 * inset, tileSize - 2 * inset);
+                g.drawRect(x * tileSize, y * tileSize, tileSize, tileSize);
             }
         }
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, antialiasing);
     }
 
     private void drawReachable(Graphics2D g) {
