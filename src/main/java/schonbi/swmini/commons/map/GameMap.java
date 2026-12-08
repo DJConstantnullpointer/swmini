@@ -22,9 +22,9 @@ import java.util.Set;
  * Every border is stored exactly once, so both neighbouring tiles always agree on it:
  * {@code hEdges[y][x]} is the top border of tile (x, y), {@code vEdges[y][x]} its left border.
  * <p>
- * Door segments next to each other on the same grid line form one door. Every door segment stores its own
- * open flag, but the methods that work on doors ({@link #placeDoors}, {@link #toggleDoor},
- * {@link #normalizeDoors}) keep all segments of a door in the same state.
+ * Door segments next to each other on the same grid line form one door. Doors are placed closed
+ * ({@link #placeDoors}); only the game opens them ({@link #toggleDoor}), and always as a whole, so all
+ * segments of a door are in the same state.
  */
 @EqualsAndHashCode
 public final class GameMap {
@@ -168,13 +168,13 @@ public final class GameMap {
     /**
      * Places door segments, as one edit. Afterwards every door that got a new segment must lie between the ends
      * of two wall edges: at both of its end corners a wall edge must meet. Segments that would make a door that
-     * does not are not placed (the border keeps what it had). Each door that got new segments is set to
-     * {@code open} as a whole, including segments it had before.
+     * does not are not placed (the border keeps what it had). Doors are always placed closed; a door that got
+     * new segments is closed as a whole, including segments it had before.
      *
      * @return true if the map changed
      */
-    public boolean placeDoors(List<TileSide> borders, boolean open) {
-        val door = Edge.door(open);
+    public boolean placeDoors(List<TileSide> borders) {
+        val door = Edge.door(false);
         Map<Segment, Edge> previous = new LinkedHashMap<>();
         for (val border : borders) {
             val segment = segment(border.tile(), border.side());
@@ -212,25 +212,8 @@ public final class GameMap {
      */
     public boolean canPlaceDoors(List<TileSide> borders) {
         val trial = copy();
-        trial.placeDoors(borders, false);
+        trial.placeDoors(borders);
         return borders.stream().allMatch(b -> trial.edge(b.tile(), b.side()).isDoor());
-    }
-
-    /**
-     * Makes every door consistent: if any segment of a door is open, the whole door is open.
-     * Used after loading a map whose door segments were stored with different states.
-     */
-    public void normalizeDoors() {
-        Set<Segment> checked = new HashSet<>();
-        for (val segment : allSegments()) {
-            if (checked.contains(segment) || !get(segment).isDoor()) {
-                continue;
-            }
-            val run = doorRun(segment);
-            checked.addAll(run);
-            val door = Edge.door(anyOpen(run));
-            run.forEach(s -> set(s, door));
-        }
     }
 
     private List<Segment> doorRun(Segment segment) {
@@ -308,21 +291,6 @@ public final class GameMap {
         return s.x() < width
                 ? new TileSide(new Point(s.x(), s.y()), Direction.W)
                 : new TileSide(new Point(s.x() - 1, s.y()), Direction.E);
-    }
-
-    private List<Segment> allSegments() {
-        List<Segment> all = new ArrayList<>();
-        for (int y = 0; y <= height; y++) {
-            for (int x = 0; x < width; x++) {
-                all.add(new Segment(true, x, y));
-            }
-        }
-        for (int y = 0; y < height; y++) {
-            for (int x = 0; x <= width; x++) {
-                all.add(new Segment(false, x, y));
-            }
-        }
-        return all;
     }
 
     // ---- movement ----

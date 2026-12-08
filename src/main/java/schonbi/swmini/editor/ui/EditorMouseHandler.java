@@ -30,7 +30,6 @@ import java.util.Set;
  *   tile and applies the selected item to it.</li>
  *   <li>Right-click erases (border feature if near a border, otherwise the tile's terrain), or cancels a
  *   line or rectangle being dragged.</li>
- *   <li>Middle-click opens/closes a door.</li>
  * </ul>
  * Install it as both mouse listener and mouse motion listener.
  */
@@ -73,8 +72,6 @@ public class EditorMouseHandler extends MouseAdapter {
             } else {
                 eraseAt(e.getX(), e.getY());
             }
-        } else if (SwingUtilities.isMiddleMouseButton(e)) {
-            toggleDoorAt(e.getX(), e.getY());
         }
     }
 
@@ -271,15 +268,6 @@ public class EditorMouseHandler extends MouseAdapter {
         PaletteItem.ERASER.targetAt(panel.getRenderer(), px, py).ifPresent(target -> {
             if (PaletteItem.ERASER.apply(panel.getMap(), target)) {
                 log.debug("Erased {}", target);
-                onChange.run();
-            }
-        });
-    }
-
-    private void toggleDoorAt(int px, int py) {
-        panel.getRenderer().sideAt(px, py).ifPresent(s -> {
-            if (panel.getMap().toggleDoor(s.tile(), s.side())) {
-                log.debug("Toggled door on {} side of {}", s.side(), s.tile());
                 onChange.run();
             }
         });

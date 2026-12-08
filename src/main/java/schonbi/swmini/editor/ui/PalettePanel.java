@@ -85,7 +85,6 @@ public class PalettePanel extends JPanel {
         }
         add(Box.createVerticalStrut(12));
         add(hint("Right-click: erase"));
-        add(hint("Middle-click: open/close door"));
         add(hint("Doors go between two wall ends."));
         add(Box.createVerticalGlue());
 

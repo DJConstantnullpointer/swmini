@@ -26,12 +26,15 @@ import java.nio.file.Path;
  *   "tiles": ["..#", "lpd"],
  *   "edges": [
  *     {"x": 0, "y": 0, "side": "E", "type": "WALL"},
- *     {"x": 1, "y": 1, "side": "N", "type": "DOOR", "open": false}
+ *     {"x": 1, "y": 1, "side": "N", "type": "DOOR"}
  *   ]
  * }
  * </pre>
  * Tile rows use the {@link Terrain#code} characters. Edges may name any side; when writing,
  * each border is written once (as N/W of a tile, or S/E on the map's bottom/right boundary).
+ * <p>
+ * Map files hold no door state: every door is closed when a map is read, and whether a door is open is
+ * not written. Doors are only opened in the game. An {@code open} flag in older files is ignored.
  */
 @Slf4j
 public final class MapIO {
@@ -44,7 +47,6 @@ public final class MapIO {
     private static final String Y = "y";
     private static final String SIDE = "side";
     private static final String TYPE = "type";
-    private static final String OPEN = "open";
 
     private MapIO() {}
 
@@ -90,8 +92,6 @@ public final class MapIO {
             for (int i = 0; edges != null && i < edges.length(); i++) {
                 readEdge(map, edges.getJSONObject(i), i);
             }
-            // a door whose segments were stored with different states is open if any segment is
-            map.normalizeDoors();
             log.debug("Parsed {}x{} map with {} edge features", width, height, edges == null ? 0 : edges.length());
             return map;
         } catch (JSONException e) {
@@ -109,7 +109,7 @@ public final class MapIO {
             throw new IllegalArgumentException("Edge " + index + " has invalid side " + side);
         }
         val type = EdgeType.valueOf(json.getString(TYPE));
-        val edge = new Edge(type, json.optBoolean(OPEN, false));
+        val edge = new Edge(type, false);
         map.setEdge(p, side, edge);
     }
 
@@ -156,9 +156,6 @@ public final class MapIO {
         json.put(Y, p.y());
         json.put(SIDE, side.name());
         json.put(TYPE, edge.type().name());
-        if (edge.isDoor()) {
-            json.put(OPEN, edge.open());
-        }
         edges.put(json);
     }
 }

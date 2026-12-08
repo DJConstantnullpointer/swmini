@@ -1,27 +1,27 @@
 {
   "tiles": [
-    ".d.#l....p..#d.......#.#.p#..d..l.",
-    "dl..............d.d..#....d##...p.",
-    "dp.dd.l...p..ld#.........p.dl....d",
-    "#...p#...........d...#............",
-    ".lp.p..d.......l.....p....l.#..dl.",
-    "..l.l.l..##.....d...d..d..d..ll...",
-    ".d#...l...l.d..##dpd.p.....#...lp.",
-    "l#.#......#...#..l.ll.......#...#.",
-    "..dll..d.#.d..##.l................",
-    "..p.l#l..pp....d.l..#.l.#..p...#..",
-    "..d...p...l......d...p.p..l..l.#dl",
-    ".ld...#.#dl..#...#....#.d#.l...p.l",
-    ".......l.dp..#.#..#...dl..l#......",
-    "....#..#dpl.....dp..l.ll....dp..#.",
-    "......dd.d...#dld.#p#...l.l....#..",
-    ".d........d......d......d...#.l..d",
-    ".#p.......l....#.dl...#.d.d..d.llp",
-    ".....d.d..#....dpd#...p..#l.d..d.p",
-    "......ld..#...#..#d......llp.l....",
-    "d....p.........#ld....#.....d#d.l.",
-    "l#.dp....#..p..p....dp.d#.......l.",
-    ".d..d.dl#l.................d...p.."
+    ".d.#l......d........#.##...#...#..",
+    "..l..#.........#.....l...#.#...d#.",
+    ".#......l...p..ld#....#.p......l..",
+    "..d#..pd...p.p.......d...#........",
+    ".....#......#......##.....p....l.#",
+    "..dl...l.l.#l..##....p......l#...d",
+    "..l..#..#.#.p.....l.#...p......p..",
+    "..#...lp.l#.#.........d.#..l.l#...",
+    "d..l......d..dll..d.#.d..##.l.....",
+    "..............p.l#l..pp.....#.d..p",
+    ".l.#..p...#....d...p............p.",
+    "p...#....#.d..#.p#..#.#dl..#...d..",
+    ".#d...d.ld......p.##d.l..l..#.#.d.",
+    "p#....##..#d#............d#...d...",
+    "....#l.....dp..#....l.....#p...l.d",
+    "...d#...l.l....#.d..##p.#..#..p...",
+    ".........d....d....#..pd......l...",
+    ".#.dl...#......#............l.#..#",
+    "#d...#....ll.#l.d.......p#......#.",
+    ".#dl.d..ll..p.......l.p#p.....l.p.",
+    "pd......d.....#...l.d.l.l#.dp....#",
+    ".#...l..#.d.ld.........l..d.p....."
   ],
   "width": 34,
   "edges": [
@@ -32,19 +32,25 @@
       "type": "WALL"
     },
     {
-      "side": "N",
+      "side": "W",
+      "x": 6,
+      "y": 0,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 11,
+      "y": 0,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
       "x": 19,
       "y": 0,
       "type": "WALL"
     },
     {
       "side": "W",
-      "x": 20,
-      "y": 0,
-      "type": "WALL"
-    },
-    {
-      "side": "N",
       "x": 23,
       "y": 0,
       "type": "WALL"
@@ -57,6 +63,12 @@
     },
     {
       "side": "N",
+      "x": 26,
+      "y": 0,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
       "x": 26,
       "y": 0,
       "type": "WALL"
@@ -77,8 +89,7 @@
       "side": "N",
       "x": 29,
       "y": 0,
-      "type": "DOOR",
-      "open": true
+      "type": "DOOR"
     },
     {
       "side": "N",
@@ -88,68 +99,98 @@
     },
     {
       "side": "W",
-      "x": 7,
+      "x": 11,
+      "y": 1,
+      "type": "WALL"
+    },
+    {
+      "side": "N",
+      "x": 14,
       "y": 1,
       "type": "WALL"
     },
     {
       "side": "W",
+      "x": 23,
+      "y": 1,
+      "type": "DOOR"
+    },
+    {
+      "side": "W",
+      "x": 3,
+      "y": 2,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 8,
+      "y": 2,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 11,
+      "y": 2,
+      "type": "DOOR"
+    },
+    {
+      "side": "N",
       "x": 12,
-      "y": 1,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 14,
-      "y": 1,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 16,
-      "y": 1,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 17,
-      "y": 1,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 33,
-      "y": 1,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 6,
-      "y": 2,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 14,
-      "y": 2,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 17,
-      "y": 2,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 33,
       "y": 2,
       "type": "WALL"
     },
     {
       "side": "N",
-      "x": 1,
-      "y": 3,
+      "x": 13,
+      "y": 2,
+      "type": "DOOR"
+    },
+    {
+      "side": "N",
+      "x": 14,
+      "y": 2,
+      "type": "DOOR"
+    },
+    {
+      "side": "N",
+      "x": 15,
+      "y": 2,
+      "type": "WALL"
+    },
+    {
+      "side": "N",
+      "x": 16,
+      "y": 2,
+      "type": "WALL"
+    },
+    {
+      "side": "N",
+      "x": 17,
+      "y": 2,
+      "type": "WALL"
+    },
+    {
+      "side": "N",
+      "x": 18,
+      "y": 2,
+      "type": "WALL"
+    },
+    {
+      "side": "N",
+      "x": 19,
+      "y": 2,
+      "type": "WALL"
+    },
+    {
+      "side": "N",
+      "x": 20,
+      "y": 2,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 23,
+      "y": 2,
       "type": "WALL"
     },
     {
@@ -159,70 +200,98 @@
       "type": "WALL"
     },
     {
-      "side": "W",
-      "x": 14,
+      "side": "N",
+      "x": 5,
       "y": 3,
-      "type": "DOOR",
-      "open": false
-    },
-    {
-      "side": "W",
-      "x": 17,
-      "y": 3,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 20,
-      "y": 3,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 33,
-      "y": 3,
-      "type": "DOOR",
-      "open": true
+      "type": "DOOR"
     },
     {
       "side": "N",
-      "x": 5,
-      "y": 4,
+      "x": 6,
+      "y": 3,
+      "type": "DOOR"
+    },
+    {
+      "side": "N",
+      "x": 7,
+      "y": 3,
       "type": "WALL"
     },
     {
       "side": "W",
-      "x": 5,
-      "y": 4,
+      "x": 7,
+      "y": 3,
       "type": "WALL"
     },
     {
       "side": "N",
       "x": 8,
-      "y": 4,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 14,
-      "y": 4,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 17,
-      "y": 4,
+      "y": 3,
       "type": "WALL"
     },
     {
       "side": "N",
+      "x": 11,
+      "y": 3,
+      "type": "DOOR"
+    },
+    {
+      "side": "W",
+      "x": 11,
+      "y": 3,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 12,
+      "y": 3,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
       "x": 23,
+      "y": 3,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 24,
+      "y": 3,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 4,
       "y": 4,
       "type": "WALL"
     },
     {
       "side": "N",
-      "x": 25,
+      "x": 10,
+      "y": 4,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 11,
+      "y": 4,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 12,
+      "y": 4,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 13,
+      "y": 4,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 23,
       "y": 4,
       "type": "WALL"
     },
@@ -233,39 +302,26 @@
       "type": "WALL"
     },
     {
-      "side": "W",
-      "x": 33,
+      "side": "N",
+      "x": 30,
       "y": 4,
       "type": "WALL"
     },
     {
       "side": "N",
-      "x": 0,
-      "y": 5,
+      "x": 33,
+      "y": 4,
       "type": "WALL"
     },
     {
       "side": "W",
-      "x": 0,
+      "x": 4,
       "y": 5,
       "type": "WALL"
     },
     {
       "side": "N",
-      "x": 1,
-      "y": 5,
-      "type": "DOOR",
-      "open": false
-    },
-    {
-      "side": "N",
-      "x": 2,
-      "y": 5,
-      "type": "WALL"
-    },
-    {
-      "side": "N",
-      "x": 3,
+      "x": 10,
       "y": 5,
       "type": "WALL"
     },
@@ -273,122 +329,71 @@
       "side": "N",
       "x": 11,
       "y": 5,
+      "type": "DOOR"
+    },
+    {
+      "side": "W",
+      "x": 11,
+      "y": 5,
       "type": "WALL"
     },
     {
-      "side": "N",
+      "side": "W",
       "x": 12,
       "y": 5,
       "type": "WALL"
     },
     {
-      "side": "N",
-      "x": 13,
-      "y": 5,
-      "type": "DOOR",
-      "open": false
-    },
-    {
-      "side": "N",
-      "x": 14,
-      "y": 5,
-      "type": "WALL"
-    },
-    {
       "side": "W",
-      "x": 14,
+      "x": 23,
       "y": 5,
       "type": "WALL"
     },
     {
       "side": "N",
-      "x": 15,
+      "x": 31,
       "y": 5,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 4,
+      "y": 6,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 11,
+      "y": 6,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 12,
+      "y": 6,
       "type": "WALL"
     },
     {
       "side": "N",
-      "x": 16,
-      "y": 5,
-      "type": "WALL"
-    },
-    {
-      "side": "N",
-      "x": 17,
-      "y": 5,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 17,
-      "y": 5,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 27,
-      "y": 5,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 33,
-      "y": 5,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 0,
-      "y": 6,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 10,
-      "y": 6,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 14,
-      "y": 6,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 17,
-      "y": 6,
-      "type": "DOOR",
-      "open": true
-    },
-    {
-      "side": "N",
-      "x": 30,
-      "y": 6,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 33,
-      "y": 6,
-      "type": "DOOR",
-      "open": true
-    },
-    {
-      "side": "W",
       "x": 0,
       "y": 7,
       "type": "WALL"
     },
     {
-      "side": "N",
+      "side": "W",
       "x": 4,
       "y": 7,
       "type": "WALL"
     },
     {
+      "side": "N",
+      "x": 5,
+      "y": 7,
+      "type": "WALL"
+    },
+    {
       "side": "W",
-      "x": 7,
+      "x": 8,
       "y": 7,
       "type": "WALL"
     },
@@ -400,80 +405,66 @@
     },
     {
       "side": "W",
-      "x": 14,
+      "x": 11,
       "y": 7,
       "type": "WALL"
     },
     {
       "side": "W",
-      "x": 17,
+      "x": 12,
+      "y": 7,
+      "type": "WALL"
+    },
+    {
+      "side": "N",
+      "x": 13,
       "y": 7,
       "type": "WALL"
     },
     {
       "side": "W",
-      "x": 18,
-      "y": 7,
-      "type": "WALL"
-    },
-    {
-      "side": "N",
-      "x": 21,
-      "y": 7,
-      "type": "WALL"
-    },
-    {
-      "side": "N",
-      "x": 22,
-      "y": 7,
-      "type": "WALL"
-    },
-    {
-      "side": "N",
-      "x": 25,
-      "y": 7,
-      "type": "WALL"
-    },
-    {
-      "side": "N",
-      "x": 30,
+      "x": 28,
       "y": 7,
       "type": "WALL"
     },
     {
       "side": "W",
-      "x": 30,
-      "y": 7,
-      "type": "WALL"
-    },
-    {
-      "side": "N",
       "x": 31,
       "y": 7,
       "type": "WALL"
     },
     {
       "side": "W",
-      "x": 33,
+      "x": 32,
       "y": 7,
-      "type": "DOOR",
-      "open": true
+      "type": "WALL"
     },
     {
       "side": "W",
-      "x": 0,
-      "y": 8,
-      "type": "DOOR",
-      "open": false
-    },
-    {
-      "side": "W",
-      "x": 7,
+      "x": 4,
       "y": 8,
       "type": "WALL"
     },
     {
       "side": "N",
+      "x": 7,
+      "y": 8,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 8,
+      "y": 8,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 9,
+      "y": 8,
+      "type": "DOOR"
+    },
+    {
+      "side": "W",
       "x": 10,
       "y": 8,
       "type": "WALL"
@@ -482,411 +473,408 @@
       "side": "N",
       "x": 11,
       "y": 8,
-      "type": "WALL"
-    },
-    {
-      "side": "N",
-      "x": 12,
-      "y": 8,
-      "type": "DOOR",
-      "open": true
-    },
-    {
-      "side": "N",
-      "x": 13,
-      "y": 8,
-      "type": "WALL"
-    },
-    {
-      "side": "N",
-      "x": 14,
-      "y": 8,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 14,
-      "y": 8,
-      "type": "WALL"
-    },
-    {
-      "side": "N",
-      "x": 15,
-      "y": 8,
-      "type": "WALL"
-    },
-    {
-      "side": "N",
-      "x": 17,
-      "y": 8,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 17,
-      "y": 8,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 25,
-      "y": 8,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 33,
-      "y": 8,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 0,
-      "y": 9,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 5,
-      "y": 9,
-      "type": "WALL"
-    },
-    {
-      "side": "N",
-      "x": 6,
-      "y": 9,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 7,
-      "y": 9,
-      "type": "WALL"
+      "type": "DOOR"
     },
     {
       "side": "W",
       "x": 12,
-      "y": 9,
-      "type": "WALL"
-    },
-    {
-      "side": "N",
-      "x": 18,
-      "y": 9,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 25,
-      "y": 9,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 26,
-      "y": 9,
-      "type": "WALL"
-    },
-    {
-      "side": "N",
-      "x": 32,
-      "y": 9,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 32,
-      "y": 9,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 0,
-      "y": 10,
-      "type": "WALL"
-    },
-    {
-      "side": "N",
-      "x": 7,
-      "y": 10,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 7,
-      "y": 10,
-      "type": "WALL"
-    },
-    {
-      "side": "N",
-      "x": 10,
-      "y": 10,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 15,
-      "y": 10,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 25,
-      "y": 10,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 27,
-      "y": 10,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 0,
-      "y": 11,
-      "type": "DOOR",
-      "open": true
-    },
-    {
-      "side": "W",
-      "x": 2,
-      "y": 11,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 3,
-      "y": 11,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 7,
-      "y": 11,
-      "type": "DOOR",
-      "open": true
-    },
-    {
-      "side": "W",
-      "x": 13,
-      "y": 11,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 15,
-      "y": 11,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 18,
-      "y": 11,
-      "type": "WALL"
-    },
-    {
-      "side": "N",
-      "x": 19,
-      "y": 11,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 25,
-      "y": 11,
-      "type": "DOOR",
-      "open": true
-    },
-    {
-      "side": "N",
-      "x": 32,
-      "y": 11,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 0,
-      "y": 12,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 7,
-      "y": 12,
-      "type": "WALL"
-    },
-    {
-      "side": "N",
-      "x": 9,
-      "y": 12,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 15,
-      "y": 12,
-      "type": "DOOR",
-      "open": false
-    },
-    {
-      "side": "N",
-      "x": 18,
-      "y": 12,
-      "type": "WALL"
-    },
-    {
-      "side": "N",
-      "x": 19,
-      "y": 12,
-      "type": "WALL"
-    },
-    {
-      "side": "N",
-      "x": 20,
-      "y": 12,
-      "type": "WALL"
+      "y": 8,
+      "type": "DOOR"
     },
     {
       "side": "N",
       "x": 21,
-      "y": 12,
-      "type": "DOOR",
-      "open": true
-    },
-    {
-      "side": "N",
-      "x": 22,
-      "y": 12,
-      "type": "DOOR",
-      "open": true
-    },
-    {
-      "side": "N",
-      "x": 23,
-      "y": 12,
+      "y": 8,
       "type": "WALL"
     },
     {
       "side": "N",
       "x": 24,
-      "y": 12,
-      "type": "WALL"
-    },
-    {
-      "side": "N",
-      "x": 25,
-      "y": 12,
+      "y": 8,
       "type": "WALL"
     },
     {
       "side": "W",
-      "x": 25,
-      "y": 12,
-      "type": "DOOR",
-      "open": true
+      "x": 27,
+      "y": 8,
+      "type": "WALL"
     },
     {
       "side": "N",
-      "x": 26,
-      "y": 12,
+      "x": 28,
+      "y": 8,
       "type": "WALL"
     },
     {
       "side": "W",
-      "x": 29,
-      "y": 12,
+      "x": 2,
+      "y": 9,
       "type": "WALL"
     },
     {
       "side": "W",
-      "x": 0,
-      "y": 13,
-      "type": "WALL"
-    },
-    {
-      "side": "N",
-      "x": 3,
-      "y": 13,
-      "type": "WALL"
-    },
-    {
-      "side": "N",
       "x": 4,
-      "y": 13,
+      "y": 9,
       "type": "WALL"
-    },
-    {
-      "side": "N",
-      "x": 5,
-      "y": 13,
-      "type": "WALL"
-    },
-    {
-      "side": "N",
-      "x": 6,
-      "y": 13,
-      "type": "WALL"
-    },
-    {
-      "side": "N",
-      "x": 7,
-      "y": 13,
-      "type": "DOOR",
-      "open": true
     },
     {
       "side": "W",
-      "x": 7,
-      "y": 13,
-      "type": "WALL"
-    },
-    {
-      "side": "N",
       "x": 8,
-      "y": 13,
+      "y": 9,
+      "type": "DOOR"
+    },
+    {
+      "side": "W",
+      "x": 9,
+      "y": 9,
+      "type": "DOOR"
+    },
+    {
+      "side": "N",
+      "x": 10,
+      "y": 9,
+      "type": "DOOR"
+    },
+    {
+      "side": "W",
+      "x": 10,
+      "y": 9,
+      "type": "DOOR"
+    },
+    {
+      "side": "W",
+      "x": 11,
+      "y": 9,
       "type": "WALL"
     },
     {
       "side": "W",
+      "x": 12,
+      "y": 9,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 17,
+      "y": 9,
+      "type": "WALL"
+    },
+    {
+      "side": "N",
+      "x": 18,
+      "y": 9,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 24,
+      "y": 9,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 27,
+      "y": 9,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 33,
+      "y": 9,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 4,
+      "y": 10,
+      "type": "DOOR"
+    },
+    {
+      "side": "W",
+      "x": 5,
+      "y": 10,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 8,
+      "y": 10,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 9,
+      "y": 10,
+      "type": "WALL"
+    },
+    {
+      "side": "N",
+      "x": 10,
+      "y": 10,
+      "type": "WALL"
+    },
+    {
+      "side": "N",
+      "x": 11,
+      "y": 10,
+      "type": "DOOR"
+    },
+    {
+      "side": "W",
+      "x": 11,
+      "y": 10,
+      "type": "DOOR"
+    },
+    {
+      "side": "N",
+      "x": 12,
+      "y": 10,
+      "type": "DOOR"
+    },
+    {
+      "side": "W",
+      "x": 12,
+      "y": 10,
+      "type": "WALL"
+    },
+    {
+      "side": "N",
+      "x": 13,
+      "y": 10,
+      "type": "WALL"
+    },
+    {
+      "side": "N",
+      "x": 14,
+      "y": 10,
+      "type": "WALL"
+    },
+    {
+      "side": "N",
       "x": 15,
-      "y": 13,
+      "y": 10,
+      "type": "WALL"
+    },
+    {
+      "side": "N",
+      "x": 16,
+      "y": 10,
       "type": "WALL"
     },
     {
       "side": "N",
       "x": 17,
-      "y": 13,
+      "y": 10,
       "type": "WALL"
     },
     {
       "side": "W",
-      "x": 25,
-      "y": 13,
+      "x": 20,
+      "y": 10,
       "type": "WALL"
     },
     {
       "side": "W",
-      "x": 29,
-      "y": 13,
+      "x": 23,
+      "y": 10,
+      "type": "WALL"
+    },
+    {
+      "side": "N",
+      "x": 24,
+      "y": 10,
       "type": "WALL"
     },
     {
       "side": "W",
-      "x": 32,
-      "y": 13,
+      "x": 27,
+      "y": 10,
+      "type": "WALL"
+    },
+    {
+      "side": "N",
+      "x": 4,
+      "y": 11,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 4,
+      "y": 11,
       "type": "WALL"
     },
     {
       "side": "N",
       "x": 5,
-      "y": 14,
+      "y": 11,
+      "type": "DOOR"
+    },
+    {
+      "side": "N",
+      "x": 6,
+      "y": 11,
+      "type": "WALL"
+    },
+    {
+      "side": "N",
+      "x": 7,
+      "y": 11,
+      "type": "WALL"
+    },
+    {
+      "side": "N",
+      "x": 8,
+      "y": 11,
       "type": "WALL"
     },
     {
       "side": "W",
-      "x": 7,
-      "y": 14,
+      "x": 8,
+      "y": 11,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 11,
+      "y": 11,
+      "type": "DOOR"
+    },
+    {
+      "side": "N",
+      "x": 16,
+      "y": 11,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 16,
+      "y": 11,
+      "type": "WALL"
+    },
+    {
+      "side": "N",
+      "x": 17,
+      "y": 11,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 27,
+      "y": 11,
+      "type": "DOOR"
+    },
+    {
+      "side": "W",
+      "x": 33,
+      "y": 11,
+      "type": "WALL"
+    },
+    {
+      "side": "N",
+      "x": 0,
+      "y": 12,
+      "type": "WALL"
+    },
+    {
+      "side": "N",
+      "x": 1,
+      "y": 12,
+      "type": "WALL"
+    },
+    {
+      "side": "N",
+      "x": 8,
+      "y": 12,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 11,
+      "y": 12,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 12,
+      "y": 12,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 25,
+      "y": 12,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 27,
+      "y": 12,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 11,
+      "y": 13,
+      "type": "WALL"
+    },
+    {
+      "side": "N",
+      "x": 21,
+      "y": 13,
+      "type": "WALL"
+    },
+    {
+      "side": "N",
+      "x": 22,
+      "y": 13,
+      "type": "DOOR"
+    },
+    {
+      "side": "N",
+      "x": 23,
+      "y": 13,
+      "type": "DOOR"
+    },
+    {
+      "side": "N",
+      "x": 24,
+      "y": 13,
+      "type": "WALL"
+    },
+    {
+      "side": "N",
+      "x": 25,
+      "y": 13,
+      "type": "WALL"
+    },
+    {
+      "side": "N",
+      "x": 26,
+      "y": 13,
+      "type": "WALL"
+    },
+    {
+      "side": "N",
+      "x": 27,
+      "y": 13,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 27,
+      "y": 13,
+      "type": "WALL"
+    },
+    {
+      "side": "N",
+      "x": 28,
+      "y": 13,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 33,
+      "y": 13,
       "type": "WALL"
     },
     {
@@ -897,328 +885,283 @@
     },
     {
       "side": "N",
-      "x": 14,
-      "y": 14,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 15,
-      "y": 14,
-      "type": "DOOR",
-      "open": true
-    },
-    {
-      "side": "N",
-      "x": 28,
-      "y": 14,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 29,
-      "y": 14,
-      "type": "WALL"
-    },
-    {
-      "side": "N",
-      "x": 31,
-      "y": 14,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 32,
-      "y": 14,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 7,
-      "y": 15,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 15,
-      "y": 15,
-      "type": "DOOR",
-      "open": true
-    },
-    {
-      "side": "N",
-      "x": 27,
-      "y": 15,
-      "type": "WALL"
-    },
-    {
-      "side": "N",
-      "x": 29,
-      "y": 15,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 29,
-      "y": 15,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 32,
-      "y": 15,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 1,
-      "y": 16,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 7,
-      "y": 16,
-      "type": "WALL"
-    },
-    {
-      "side": "N",
-      "x": 10,
-      "y": 16,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 15,
-      "y": 16,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 16,
-      "y": 16,
-      "type": "WALL"
-    },
-    {
-      "side": "N",
-      "x": 29,
-      "y": 16,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 29,
-      "y": 16,
-      "type": "DOOR",
-      "open": true
-    },
-    {
-      "side": "W",
-      "x": 32,
-      "y": 16,
-      "type": "WALL"
-    },
-    {
-      "side": "N",
-      "x": 0,
-      "y": 17,
-      "type": "WALL"
-    },
-    {
-      "side": "N",
-      "x": 2,
-      "y": 17,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 2,
-      "y": 17,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 10,
-      "y": 17,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 14,
-      "y": 17,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 15,
-      "y": 17,
-      "type": "WALL"
-    },
-    {
-      "side": "N",
-      "x": 28,
-      "y": 17,
-      "type": "WALL"
-    },
-    {
-      "side": "N",
-      "x": 29,
-      "y": 17,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 29,
-      "y": 17,
-      "type": "DOOR",
-      "open": true
-    },
-    {
-      "side": "N",
-      "x": 30,
-      "y": 17,
-      "type": "WALL"
-    },
-    {
-      "side": "N",
-      "x": 31,
-      "y": 17,
-      "type": "DOOR",
-      "open": false
-    },
-    {
-      "side": "N",
-      "x": 32,
-      "y": 17,
-      "type": "DOOR",
-      "open": false
-    },
-    {
-      "side": "W",
-      "x": 32,
-      "y": 17,
-      "type": "DOOR",
-      "open": false
-    },
-    {
-      "side": "N",
-      "x": 33,
-      "y": 17,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 6,
-      "y": 18,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 15,
-      "y": 18,
-      "type": "WALL"
-    },
-    {
-      "side": "N",
-      "x": 16,
-      "y": 18,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 29,
-      "y": 18,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 32,
-      "y": 18,
-      "type": "WALL"
-    },
-    {
-      "side": "N",
-      "x": 0,
-      "y": 19,
-      "type": "WALL"
-    },
-    {
-      "side": "N",
-      "x": 4,
-      "y": 19,
-      "type": "WALL"
-    },
-    {
-      "side": "N",
-      "x": 6,
-      "y": 19,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 29,
-      "y": 19,
-      "type": "DOOR",
-      "open": true
-    },
-    {
-      "side": "W",
-      "x": 32,
-      "y": 19,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 33,
-      "y": 19,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 4,
-      "y": 20,
-      "type": "WALL"
-    },
-    {
-      "side": "W",
-      "x": 7,
-      "y": 20,
-      "type": "WALL"
-    },
-    {
-      "side": "N",
-      "x": 18,
-      "y": 20,
-      "type": "WALL"
-    },
-    {
-      "side": "N",
-      "x": 19,
-      "y": 20,
-      "type": "DOOR",
-      "open": false
-    },
-    {
-      "side": "N",
-      "x": 20,
-      "y": 20,
-      "type": "WALL"
-    },
-    {
-      "side": "N",
       "x": 21,
-      "y": 20,
+      "y": 14,
       "type": "WALL"
     },
     {
       "side": "N",
       "x": 22,
-      "y": 20,
+      "y": 14,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 22,
+      "y": 14,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 27,
+      "y": 14,
+      "type": "WALL"
+    },
+    {
+      "side": "N",
+      "x": 29,
+      "y": 14,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 11,
+      "y": 15,
+      "type": "WALL"
+    },
+    {
+      "side": "N",
+      "x": 12,
+      "y": 15,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 13,
+      "y": 15,
+      "type": "WALL"
+    },
+    {
+      "side": "N",
+      "x": 15,
+      "y": 15,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 21,
+      "y": 15,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 26,
+      "y": 15,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 27,
+      "y": 15,
+      "type": "DOOR"
+    },
+    {
+      "side": "W",
+      "x": 12,
+      "y": 16,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 13,
+      "y": 16,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 14,
+      "y": 16,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 17,
+      "y": 16,
+      "type": "WALL"
+    },
+    {
+      "side": "N",
+      "x": 21,
+      "y": 16,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 21,
+      "y": 16,
+      "type": "DOOR"
+    },
+    {
+      "side": "W",
+      "x": 27,
+      "y": 16,
+      "type": "WALL"
+    },
+    {
+      "side": "N",
+      "x": 30,
+      "y": 16,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 2,
+      "y": 17,
+      "type": "WALL"
+    },
+    {
+      "side": "N",
+      "x": 10,
+      "y": 17,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 13,
+      "y": 17,
+      "type": "DOOR"
+    },
+    {
+      "side": "N",
+      "x": 16,
+      "y": 17,
+      "type": "WALL"
+    },
+    {
+      "side": "N",
+      "x": 17,
+      "y": 17,
+      "type": "WALL"
+    },
+    {
+      "side": "N",
+      "x": 18,
+      "y": 17,
+      "type": "WALL"
+    },
+    {
+      "side": "N",
+      "x": 19,
+      "y": 17,
+      "type": "DOOR"
+    },
+    {
+      "side": "N",
+      "x": 20,
+      "y": 17,
+      "type": "DOOR"
+    },
+    {
+      "side": "N",
+      "x": 21,
+      "y": 17,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 21,
+      "y": 17,
+      "type": "DOOR"
+    },
+    {
+      "side": "N",
+      "x": 23,
+      "y": 17,
+      "type": "WALL"
+    },
+    {
+      "side": "N",
+      "x": 32,
+      "y": 17,
+      "type": "WALL"
+    },
+    {
+      "side": "N",
+      "x": 2,
+      "y": 18,
+      "type": "WALL"
+    },
+    {
+      "side": "N",
+      "x": 3,
+      "y": 18,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 8,
+      "y": 18,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 13,
+      "y": 18,
+      "type": "DOOR"
+    },
+    {
+      "side": "W",
+      "x": 18,
+      "y": 18,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 21,
+      "y": 18,
+      "type": "WALL"
+    },
+    {
+      "side": "N",
+      "x": 5,
+      "y": 19,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 5,
+      "y": 19,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 13,
+      "y": 19,
       "type": "WALL"
     },
     {
       "side": "W",
       "x": 23,
+      "y": 19,
+      "type": "WALL"
+    },
+    {
+      "side": "N",
+      "x": 27,
+      "y": 19,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 27,
+      "y": 19,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 29,
+      "y": 19,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 23,
+      "y": 20,
+      "type": "WALL"
+    },
+    {
+      "side": "N",
+      "x": 27,
       "y": 20,
       "type": "WALL"
     },
@@ -1226,29 +1169,77 @@
       "side": "N",
       "x": 28,
       "y": 20,
-      "type": "WALL"
+      "type": "DOOR"
     },
     {
-      "side": "W",
+      "side": "N",
       "x": 29,
       "y": 20,
-      "type": "WALL"
+      "type": "DOOR"
     },
     {
-      "side": "W",
-      "x": 33,
+      "side": "N",
+      "x": 30,
       "y": 20,
       "type": "WALL"
     },
     {
       "side": "N",
-      "x": 2,
+      "x": 31,
+      "y": 20,
+      "type": "WALL"
+    },
+    {
+      "side": "N",
+      "x": 32,
+      "y": 20,
+      "type": "WALL"
+    },
+    {
+      "side": "N",
+      "x": 14,
+      "y": 21,
+      "type": "WALL"
+    },
+    {
+      "side": "N",
+      "x": 15,
+      "y": 21,
+      "type": "DOOR"
+    },
+    {
+      "side": "N",
+      "x": 16,
+      "y": 21,
+      "type": "DOOR"
+    },
+    {
+      "side": "N",
+      "x": 17,
+      "y": 21,
+      "type": "WALL"
+    },
+    {
+      "side": "N",
+      "x": 18,
+      "y": 21,
+      "type": "WALL"
+    },
+    {
+      "side": "N",
+      "x": 19,
       "y": 21,
       "type": "WALL"
     },
     {
       "side": "W",
-      "x": 23,
+      "x": 20,
+      "y": 21,
+      "type": "WALL"
+    },
+    {
+      "side": "W",
+      "x": 24,
       "y": 21,
       "type": "WALL"
     },

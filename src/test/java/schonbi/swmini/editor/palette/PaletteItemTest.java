@@ -43,8 +43,7 @@ class PaletteItemTest {
     void edgeItemsSetSharedBorder() {
         val expected = new Object[][]{
                 {PaletteItem.WALL_EDGE, Edge.WALL},
-                {PaletteItem.DOOR_CLOSED, Edge.door(false)},
-                {PaletteItem.DOOR_OPEN, Edge.door(true)},
+                {PaletteItem.DOOR, Edge.door(false)},
         };
         for (val row : expected) {
             val map = map();
@@ -204,38 +203,40 @@ class PaletteItemTest {
         val gap = List.of(new EditTarget(new Point(1, 1), N), new EditTarget(new Point(2, 1), N),
                 new EditTarget(new Point(3, 1), N));
 
-        assertTrue(PaletteItem.DOOR_CLOSED.isRejected(map, gap.subList(0, 1)),
+        assertTrue(PaletteItem.DOOR.isRejected(map, gap.subList(0, 1)),
                 "one segment does not reach the far wall");
-        assertFalse(PaletteItem.DOOR_CLOSED.apply(map, gap.getFirst()));
+        assertFalse(PaletteItem.DOOR.apply(map, gap.getFirst()));
         assertEquals(Edge.NONE, map.edge(new Point(1, 1), N));
 
-        assertFalse(PaletteItem.DOOR_CLOSED.isRejected(map, gap));
-        assertTrue(PaletteItem.DOOR_CLOSED.applyAll(map, gap));
+        assertFalse(PaletteItem.DOOR.isRejected(map, gap));
+        assertTrue(PaletteItem.DOOR.applyAll(map, gap));
         assertEquals(3, map.door(new Point(2, 1), N).size());
 
-        assertTrue(PaletteItem.DOOR_OPEN.isRejected(map, List.of(new EditTarget(new Point(5, 2), S))), "in the open");
+        assertTrue(PaletteItem.DOOR.isRejected(map, List.of(new EditTarget(new Point(5, 2), S))), "in the open");
     }
 
     @Test
-    void placingADoorSegmentSetsTheWholeDoor() {
-        val map = new GameMap(6, 3);
-        map.setEdge(new Point(0, 1), N, Edge.WALL);
-        map.setEdge(new Point(4, 1), N, Edge.WALL);
-        PaletteItem.DOOR_CLOSED.applyAll(map, PaletteItem.gridLine(new Point(1, 1), new Point(4, 1)));
-
-        assertTrue(PaletteItem.DOOR_OPEN.apply(map, new EditTarget(new Point(2, 1), N)));
-        for (int x = 1; x <= 3; x++) {
-            assertEquals(Edge.door(true), map.edge(new Point(x, 1), N));
+    void doorsArePlacedClosed() {
+        for (val item : PaletteItem.values()) {
+            if (item.isDoor()) {
+                val map = new GameMap(6, 3);
+                map.setEdge(new Point(0, 1), N, Edge.WALL);
+                map.setEdge(new Point(4, 1), N, Edge.WALL);
+                assertTrue(item.applyAll(map, PaletteItem.gridLine(new Point(1, 1), new Point(4, 1))));
+                for (int x = 1; x <= 3; x++) {
+                    assertEquals(Edge.door(false), map.edge(new Point(x, 1), N), item.name());
+                }
+                assertFalse(item.apply(map, new EditTarget(new Point(2, 1), N)), "already there");
+            }
         }
-        assertFalse(PaletteItem.DOOR_OPEN.apply(map, new EditTarget(new Point(3, 1), N)), "already open");
     }
 
     @Test
     void rectangleOfDoorsIsRejected() {
         val map = new GameMap(4, 4);
         val area = new TileRect(new Point(1, 1), new Point(2, 2));
-        assertTrue(PaletteItem.DOOR_CLOSED.isRejected(map, PaletteItem.outline(area)));
-        assertFalse(PaletteItem.DOOR_CLOSED.applyArea(map, area));
+        assertTrue(PaletteItem.DOOR.isRejected(map, PaletteItem.outline(area)));
+        assertFalse(PaletteItem.DOOR.applyArea(map, area));
     }
 
     @Test
@@ -245,7 +246,7 @@ class PaletteItemTest {
         int px = 2 * TILE - 3;
         int py = TILE + TILE / 2;
         assertEquals(Optional.of(EditTarget.tile(CENTER)), PaletteItem.PITFALL.targetAt(renderer, px, py));
-        assertEquals(Optional.of(new EditTarget(CENTER, E)), PaletteItem.DOOR_OPEN.targetAt(renderer, px, py));
+        assertEquals(Optional.of(new EditTarget(CENTER, E)), PaletteItem.DOOR.targetAt(renderer, px, py));
         assertEquals(Optional.of(new EditTarget(CENTER, E)), PaletteItem.ERASER.targetAt(renderer, px, py));
 
         // tile center: edge items still pick the nearest border, the eraser targets the tile

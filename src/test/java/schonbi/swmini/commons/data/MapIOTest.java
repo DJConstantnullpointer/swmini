@@ -3,6 +3,7 @@ package schonbi.swmini.commons.data;
 import lombok.val;
 import org.junit.jupiter.api.Test;
 import schonbi.swmini.commons.map.Edge;
+import schonbi.swmini.commons.map.GameMap;
 import schonbi.swmini.commons.map.Point;
 import schonbi.swmini.commons.map.Terrain;
 import schonbi.swmini.commons.map.TestMaps;
@@ -20,28 +21,22 @@ class MapIOTest {
                 "..dl");
         map.setEdge(new Point(0, 0), N, Edge.WALL);
         map.setEdge(new Point(0, 2), E, Edge.door(false));
-        map.setEdge(new Point(2, 1), W, Edge.door(true));
+        map.setEdge(new Point(2, 1), W, Edge.door(false));
         map.setEdge(new Point(1, 1), S, Edge.WALL);
         // boundary edges on the bottom and right side
         map.setEdge(new Point(3, 2), E, Edge.WALL);
-        map.setEdge(new Point(0, 2), S, Edge.door(true));
+        map.setEdge(new Point(0, 2), S, Edge.door(false));
 
         assertEquals(map, MapIO.fromJson(MapIO.toJson(map)));
     }
 
     @Test
-    void doorIsOpenIfAnySegmentIsStoredOpen() {
-        val map = MapIO.fromJson("""
-                {"width": 3, "height": 1, "tiles": ["..."],
-                 "edges": [
-                   {"x": 0, "y": 0, "side": "N", "type": "DOOR", "open": false},
-                   {"x": 1, "y": 0, "side": "N", "type": "DOOR", "open": true},
-                   {"x": 2, "y": 0, "side": "S", "type": "DOOR", "open": false}
-                 ]}
-                """);
-        assertEquals(Edge.door(true), map.edge(new Point(0, 0), N));
-        assertEquals(Edge.door(true), map.edge(new Point(1, 0), N));
-        assertEquals(Edge.door(false), map.edge(new Point(2, 0), S), "a separate door keeps its state");
+    void doorStateIsNotStored() {
+        val map = new GameMap(2, 1);
+        map.setEdge(new Point(0, 0), E, Edge.door(true));   // opened in the game
+        val json = MapIO.toJson(map);
+        assertFalse(json.contains("open"), json);
+        assertEquals(Edge.door(false), MapIO.fromJson(json).edge(new Point(0, 0), E), "doors are read closed");
     }
 
     @Test
@@ -59,7 +54,7 @@ class MapIOTest {
         assertEquals(Terrain.PITFALL, map.terrain(new Point(1, 1)));
         assertEquals(Terrain.DIFFICULT, map.terrain(new Point(2, 1)));
         assertEquals(Edge.WALL, map.edge(new Point(1, 0), W));
-        assertEquals(Edge.door(true), map.edge(new Point(1, 1), N));
+        assertEquals(Edge.door(false), map.edge(new Point(1, 1), N), "an open flag in older files is ignored");
     }
 
     @Test

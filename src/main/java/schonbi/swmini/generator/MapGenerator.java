@@ -43,8 +43,7 @@ public class MapGenerator {
      */
     public static GameMap generate(int width, int height, Random r) {
         val map = new GameMap(width, height);
-        List<TileSide> closedDoors = new ArrayList<>();
-        List<TileSide> openDoors = new ArrayList<>();
+        List<TileSide> doors = new ArrayList<>();
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
                 val p = new Point(x, y);
@@ -54,7 +53,7 @@ public class MapGenerator {
                     if (n < WALL_PERCENT) {
                         map.setEdge(p, side, Edge.WALL);
                     } else if (n < WALL_PERCENT + DOOR_PERCENT) {
-                        (r.nextBoolean() ? openDoors : closedDoors).add(new TileSide(p, side));
+                        doors.add(new TileSide(p, side));
                     }
                 }
             }
@@ -63,11 +62,8 @@ public class MapGenerator {
             addWallWithDoorway(map, r);
         }
         // one at a time, so a door that is not allowed does not block the others
-        for (val door : closedDoors) {
-            map.placeDoors(List.of(door), false);
-        }
-        for (val door : openDoors) {
-            map.placeDoors(List.of(door), true);
+        for (val door : doors) {
+            map.placeDoors(List.of(door));
         }
         return map;
     }
@@ -94,7 +90,7 @@ public class MapGenerator {
                 map.setEdge(p, side, Edge.WALL);
             }
         }
-        map.placeDoors(door, r.nextBoolean());
+        map.placeDoors(door);
     }
 
     private static Terrain randomTerrain(Random r) {

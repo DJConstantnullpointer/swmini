@@ -150,11 +150,11 @@ class GameMapTest {
 
         assertFalse(map.canPlaceDoors(door.subList(0, 1)));
         assertTrue(map.canPlaceDoors(door));
-        assertTrue(map.placeDoors(door, true));
-        assertEquals(Edge.door(true), map.edge(new Point(2, 0), S));
+        assertTrue(map.placeDoors(door));
+        assertEquals(Edge.door(false), map.edge(new Point(2, 0), S), "placed closed");
 
         val lone = List.of(new TileSide(new Point(4, 2), S));
-        assertFalse(map.placeDoors(lone, false));
+        assertFalse(map.placeDoors(lone));
         assertEquals(Edge.NONE, map.edge(new Point(4, 2), S));
     }
 
@@ -162,19 +162,25 @@ class GameMapTest {
     void rejectedDoorSegmentsKeepWhatWasThere() {
         val map = new GameMap(5, 3);
         map.setEdge(new Point(2, 1), N, Edge.WALL);
-        assertFalse(map.placeDoors(List.of(new TileSide(new Point(2, 1), N)), false));
+        assertFalse(map.placeDoors(List.of(new TileSide(new Point(2, 1), N))));
         assertEquals(Edge.WALL, map.edge(new Point(2, 1), N));
     }
 
     @Test
-    void normalizeOpensWholeDoorIfOneSegmentIsOpen() {
-        val map = new GameMap(4, 1);
-        map.setEdge(new Point(0, 0), S, Edge.door(false));
-        map.setEdge(new Point(1, 0), S, Edge.door(true));
-        map.setEdge(new Point(3, 0), S, Edge.door(false));
-        map.normalizeDoors();
-        assertTrue(map.edge(new Point(0, 0), S).open());
-        assertFalse(map.edge(new Point(3, 0), S).open(), "not connected");
+    void extendingAnOpenedDoorClosesIt() {
+        val map = new GameMap(5, 3);
+        map.setEdge(new Point(0, 1), N, Edge.WALL);
+        map.setEdge(new Point(4, 1), N, Edge.WALL);
+        val left = List.of(new TileSide(new Point(1, 1), N), new TileSide(new Point(2, 1), N));
+        map.setEdge(new Point(3, 1), N, Edge.WALL);
+        assertTrue(map.placeDoors(left));
+        map.toggleDoor(new Point(1, 1), N);
+        map.setEdge(new Point(3, 1), N, Edge.NONE);
+
+        assertTrue(map.placeDoors(List.of(new TileSide(new Point(3, 1), N))));
+        for (int x = 1; x <= 3; x++) {
+            assertEquals(Edge.door(false), map.edge(new Point(x, 1), N));
+        }
     }
 
     @Test

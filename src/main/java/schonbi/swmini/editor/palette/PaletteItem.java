@@ -32,8 +32,8 @@ public enum PaletteItem {
     PITFALL("Pitfall", Kind.TILE, Terrain.PITFALL, null),
     LARGE_OBJECT("Large object", Kind.TILE, Terrain.LARGE_OBJECT, null),
     WALL_EDGE("Wall (edge)", Kind.EDGE, null, Edge.WALL),
-    DOOR_CLOSED("Door (closed)", Kind.EDGE, null, Edge.door(false)),
-    DOOR_OPEN("Door (open)", Kind.EDGE, null, Edge.door(true)),
+    /** Doors are always placed closed; they can only be opened in the game. */
+    DOOR("Door", Kind.EDGE, null, Edge.door(false)),
     ERASER("Eraser", Kind.ERASER, null, null);
 
     public enum Kind {
@@ -72,7 +72,7 @@ public enum PaletteItem {
      */
     public boolean apply(GameMap map, EditTarget target) {
         if (isDoor()) {
-            return map.placeDoors(List.of(border(target)), edge.open());
+            return map.placeDoors(List.of(border(target)));
         }
         return switch (kind) {
             case TILE -> setTerrain(map, target, terrain);
@@ -133,7 +133,7 @@ public enum PaletteItem {
         if (isDoor()) {
             // as one edit, so a door several segments long can be placed even though its single segments
             // do not each lie between two wall ends
-            return map.placeDoors(targets.stream().map(PaletteItem::border).toList(), edge.open());
+            return map.placeDoors(targets.stream().map(PaletteItem::border).toList());
         }
         boolean changed = false;
         for (val target : targets) {
