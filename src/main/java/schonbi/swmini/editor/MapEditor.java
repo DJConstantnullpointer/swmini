@@ -1,5 +1,7 @@
 package schonbi.swmini.editor;
 
+import schonbi.swmini.editor.ui.EditorFrame;
+
 import javax.swing.SwingUtilities;
 
 /**

@@ -2,12 +2,12 @@ package schonbi.swmini.generator;
 
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
-import schonbi.swmini.data.MapIO;
-import schonbi.swmini.map.Direction;
-import schonbi.swmini.map.Edge;
-import schonbi.swmini.map.GameMap;
-import schonbi.swmini.map.Point;
-import schonbi.swmini.map.Terrain;
+import schonbi.swmini.commons.data.MapIO;
+import schonbi.swmini.commons.map.Direction;
+import schonbi.swmini.commons.map.Edge;
+import schonbi.swmini.commons.map.GameMap;
+import schonbi.swmini.commons.map.Point;
+import schonbi.swmini.commons.map.Terrain;
 
 import java.io.IOException;
 import java.nio.file.Path;
