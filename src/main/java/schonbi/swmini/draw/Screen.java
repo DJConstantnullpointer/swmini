@@ -7,11 +7,7 @@ import schonbi.swmini.map.GameMap;
 import schonbi.swmini.map.Point;
 import schonbi.swmini.map.path.Pathfinder;
 
-import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
-import java.awt.Color;
-import java.awt.Dimension;
-import java.awt.Graphics;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.io.IOException;
@@ -23,22 +19,16 @@ import java.io.UncheckedIOException;
  * (shows the cheapest path), middle click on a tile border opens/closes a door.
  */
 @Slf4j
-public class Screen extends JPanel {
+public class Screen extends MapPanel {
 
     private static final String MAP_RESOURCE = "/maps/sample.json";
-    private static final int TILE_SIZE = 24;
     private static final int DEBUG_MOVE_BUDGET = 12;
 
-    private final GameMap map;
-    private final MapRenderer renderer;
     private Point start;
     private Point target;
 
     public Screen() {
-        this.map = loadMap();
-        this.renderer = new MapRenderer(map, TILE_SIZE);
-        setPreferredSize(new Dimension(renderer.pixelWidth(), renderer.pixelHeight()));
-        setBackground(Color.WHITE);
+        super(loadMap());
         addMouseListener(new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent e) {
@@ -62,6 +52,8 @@ public class Screen extends JPanel {
     }
 
     private void onClick(MouseEvent e) {
+        val map = getMap();
+        val renderer = getRenderer();
         if (SwingUtilities.isLeftMouseButton(e)) {
             start = renderer.tileAt(e.getX(), e.getY()).orElse(null);
             target = null;
@@ -82,6 +74,8 @@ public class Screen extends JPanel {
     }
 
     private void updateOverlays() {
+        val map = getMap();
+        val renderer = getRenderer();
         renderer.setMarker(start);
         renderer.setReachable(start == null ? null : Pathfinder.reachable(map, start, DEBUG_MOVE_BUDGET));
         if (start == null || target == null) {
@@ -93,11 +87,5 @@ public class Screen extends JPanel {
                 p -> log.debug("Path {} -> {}: cost {}, {} steps", start, target, p.cost(), p.steps().size() - 1),
                 () -> log.debug("No path {} -> {}", start, target));
         renderer.setPath(path.orElse(null));
-    }
-
-    @Override
-    protected void paintComponent(Graphics g) {
-        super.paintComponent(g);
-        renderer.draw(g);
     }
 }

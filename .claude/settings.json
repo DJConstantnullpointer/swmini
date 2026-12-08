@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(mvn compile*)",
+      "Bash(mvn clean*)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git show*)",
+      "Bash(git branch*)",
+      "Bash(git add*)",
+      "Bash(ls *)",
+      "Bash(find *)",
+      "Bash(grep *)",
+      "Edit(src/**)",
+      "Edit(pom.xml)"
+    ],
+    "ask": [
+      "Bash(git checkout*)",
+      "Bash(mvn package*)",
+      "Bash(mvn deploy*)",
+      "Bash(mvn install*)"
+    ],
+    "deny": [
+      "Bash(rm -rf *)",
+      "Bash(sudo *)",
+      "Bash(mvn test*)",
+      "Bash(mvn verify*)",
+      "Bash(mvn *test*)",
+      "Bash(mvn *verify*)",
+      "Bash(mvn surefire*)",
+      "Bash(git commit*)",
+      "Bash(git push*)",
+      "Bash(git reset*)",
+      "Bash(git rebase*)",
+      "Bash(git clean*)",
+      "Edit(.idea/**)",
+      "Edit(target/**)",
+      "Edit(.git/**)",
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./shit.txt)",
+      "Edit(./shit.txt)"
+    ]
+  }
+}

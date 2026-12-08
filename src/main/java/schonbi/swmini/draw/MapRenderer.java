@@ -33,6 +33,8 @@ public final class MapRenderer implements Drawable {
     private static final Color DOOR_EDGE = Color.BLUE;
     private static final Color REACHABLE = new Color(0, 120, 255, 70);
     private static final Color PATH = Color.BLACK;
+    private static final Color HOVER = new Color(0, 180, 255, 110);
+    private static final float HOVER_EDGE_WIDTH = 8f;
     private static final float EDGE_WIDTH = 4f;
     private static final int EDGE_PICK_DISTANCE = 5;
 
@@ -47,6 +49,16 @@ public final class MapRenderer implements Drawable {
     /** Tile to mark (e.g. the selected start), or null for none. */
     @Setter
     private Point marker;
+    /** Tile to highlight as a drop preview, or null for none. */
+    @Setter
+    private Point hoverTile;
+    /** Border to highlight as a drop preview, or null for none. */
+    @Setter
+    private TileSide hoverSide;
+
+    public int tileSize() {
+        return tileSize;
+    }
 
     public int pixelWidth() {
         return map.width() * tileSize + 1;
@@ -62,14 +74,22 @@ public final class MapRenderer implements Drawable {
         return map.inBounds(p) ? Optional.of(p) : Optional.empty();
     }
 
-    /** The tile border closest to a pixel, if the pixel is near enough to one. */
+    /** The tile border closest to a pixel, if the pixel is near enough (default pick distance) to one. */
     public Optional<TileSide> sideAt(int px, int py) {
+        return sideAt(px, py, EDGE_PICK_DISTANCE);
+    }
+
+    /**
+     * The border of the tile under a pixel that is closest to the pixel, if it is at most
+     * {@code maxDistance} pixels away. Use {@link Integer#MAX_VALUE} to always get the nearest border.
+     */
+    public Optional<TileSide> sideAt(int px, int py, int maxDistance) {
         return tileAt(px, py).flatMap(tile -> {
             int lx = px - tile.x() * tileSize;
             int ly = py - tile.y() * tileSize;
             int[] distances = {ly, tileSize - lx, tileSize - ly, lx};
             Direction best = null;
-            int bestDistance = EDGE_PICK_DISTANCE + 1;
+            long bestDistance = (long) maxDistance + 1;
             for (int i = 0; i < 4; i++) {
                 if (distances[i] < bestDistance) {
                     bestDistance = distances[i];
@@ -88,6 +108,7 @@ public final class MapRenderer implements Drawable {
             drawReachable(g);
             drawTiles(g);
             drawEdges(g);
+            drawHover(g);
             drawPath(g);
             drawMarker(g);
         } finally {
@@ -135,7 +156,7 @@ public final class MapRenderer implements Drawable {
     }
 
     private void drawEdges(Graphics2D g) {
-        g.setStroke(new BasicStroke(EDGE_WIDTH, BasicStroke.CAP_SQUARE, BasicStroke.JOIN_MITER));
+        g.setStroke(edgeStroke());
         for (int y = 0; y < map.height(); y++) {
             for (int x = 0; x < map.width(); x++) {
                 val p = new Point(x, y);
@@ -156,29 +177,64 @@ public final class MapRenderer implements Drawable {
         if (edge.type() == EdgeType.NONE) {
             return;
         }
+        val l = borderLine(p, side);
+        paintEdgeLine(g, edge, l[0], l[1], l[2], l[3]);
+    }
+
+    /** Pixel end points {x1, y1, x2, y2} of the given side of a tile. */
+    private int[] borderLine(Point p, Direction side) {
         int left = p.x() * tileSize;
         int top = p.y() * tileSize;
-        int x1, y1, x2, y2;
-        switch (side) {
-            case N -> { x1 = left; y1 = top; x2 = left + tileSize; y2 = top; }
-            case S -> { x1 = left; y1 = top + tileSize; x2 = left + tileSize; y2 = top + tileSize; }
-            case W -> { x1 = left; y1 = top; x2 = left; y2 = top + tileSize; }
-            case E -> { x1 = left + tileSize; y1 = top; x2 = left + tileSize; y2 = top + tileSize; }
+        return switch (side) {
+            case N -> new int[]{left, top, left + tileSize, top};
+            case S -> new int[]{left, top + tileSize, left + tileSize, top + tileSize};
+            case W -> new int[]{left, top, left, top + tileSize};
+            case E -> new int[]{left + tileSize, top, left + tileSize, top + tileSize};
             default -> throw new IllegalArgumentException(side.name());
+        };
+    }
+
+    /**
+     * Paints an edge feature as a line between two points: walls solid magenta, closed doors solid blue,
+     * open doors blue with a gap in the middle. Uses the current stroke. Also used for palette icons.
+     */
+    public static void paintEdgeLine(Graphics2D g, Edge edge, int x1, int y1, int x2, int y2) {
+        switch (edge.type()) {
+            case NONE -> {
+            }
+            case WALL -> {
+                g.setColor(WALL_EDGE);
+                g.drawLine(x1, y1, x2, y2);
+            }
+            case DOOR -> {
+                g.setColor(DOOR_EDGE);
+                if (!edge.open()) {
+                    g.drawLine(x1, y1, x2, y2);
+                } else {
+                    // open door: only the door frame (outer thirds) is drawn, the middle is a gap
+                    int dx = (x2 - x1) / 3;
+                    int dy = (y2 - y1) / 3;
+                    g.drawLine(x1, y1, x1 + dx, y1 + dy);
+                    g.drawLine(x2 - dx, y2 - dy, x2, y2);
+                }
+            }
         }
-        if (edge.type() == EdgeType.WALL) {
-            g.setColor(WALL_EDGE);
-            g.drawLine(x1, y1, x2, y2);
-        } else if (!edge.open()) {
-            g.setColor(DOOR_EDGE);
-            g.drawLine(x1, y1, x2, y2);
-        } else {
-            // open door: only the door frame (outer thirds) is drawn, the middle is a gap
-            g.setColor(DOOR_EDGE);
-            int dx = (x2 - x1) / 3;
-            int dy = (y2 - y1) / 3;
-            g.drawLine(x1, y1, x1 + dx, y1 + dy);
-            g.drawLine(x2 - dx, y2 - dy, x2, y2);
+    }
+
+    /** Stroke used for walls and doors. */
+    public static BasicStroke edgeStroke() {
+        return new BasicStroke(EDGE_WIDTH, BasicStroke.CAP_SQUARE, BasicStroke.JOIN_MITER);
+    }
+
+    private void drawHover(Graphics2D g) {
+        g.setColor(HOVER);
+        if (hoverTile != null) {
+            g.fillRect(hoverTile.x() * tileSize, hoverTile.y() * tileSize, tileSize + 1, tileSize + 1);
+        }
+        if (hoverSide != null) {
+            val l = borderLine(hoverSide.tile(), hoverSide.side());
+            g.setStroke(new BasicStroke(HOVER_EDGE_WIDTH, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            g.drawLine(l[0], l[1], l[2], l[3]);
         }
     }
 
