@@ -1,4 +1,4 @@
-package schonbi.swmini.misc;
+package schonbi.swmini.generator;
 
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;

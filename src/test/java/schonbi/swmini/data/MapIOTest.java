@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import schonbi.swmini.map.Edge;
 import schonbi.swmini.map.Point;
 import schonbi.swmini.map.Terrain;
-import schonbi.swmini.misc.MapGenerator;
+import schonbi.swmini.generator.MapGenerator;
 
 import java.util.Random;
 
