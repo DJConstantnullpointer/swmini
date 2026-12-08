@@ -1,5 +1,6 @@
 package schonbi.swmini.map;
 
+import lombok.val;
 import org.junit.jupiter.api.Test;
 
 import java.util.OptionalInt;
@@ -13,8 +14,8 @@ class GameMapTest {
 
     @Test
     void edgeIsSharedBetweenNeighbours() {
-        var map = TestMaps.of("...", "...", "...");
-        var center = new Point(1, 1);
+        val map = TestMaps.of("...", "...", "...");
+        val center = new Point(1, 1);
         map.setEdge(center, E, Edge.WALL);
         map.setEdge(center, S, Edge.door(true));
 
@@ -26,13 +27,13 @@ class GameMapTest {
 
     @Test
     void edgesOnlyOnCardinalSides() {
-        var map = TestMaps.of("..");
+        val map = TestMaps.of("..");
         assertThrows(IllegalArgumentException.class, () -> map.edge(ORIGIN, NE));
     }
 
     @Test
     void toggleDoor() {
-        var map = TestMaps.of("..");
+        val map = TestMaps.of("..");
         assertFalse(map.toggleDoor(ORIGIN, E), "no door to toggle");
 
         map.setEdge(ORIGIN, E, Edge.door(false));
@@ -48,7 +49,7 @@ class GameMapTest {
 
     @Test
     void orthogonalStepBlockedByWallAndClosedDoorOnly() {
-        var map = TestMaps.of("..");
+        val map = TestMaps.of("..");
         assertTrue(map.canStep(ORIGIN, E));
 
         map.setEdge(ORIGIN, E, Edge.WALL);
@@ -64,7 +65,7 @@ class GameMapTest {
 
     @Test
     void cannotEnterWallTerrainOrLeaveMap() {
-        var map = TestMaps.of(".#");
+        val map = TestMaps.of(".#");
         assertFalse(map.canStep(ORIGIN, E));
         assertFalse(map.canStep(ORIGIN, W));
         assertFalse(map.canStep(ORIGIN, N));
@@ -84,18 +85,18 @@ class GameMapTest {
 
     @Test
     void diagonalBlockedByAnyEdgeAtCrossedCorner() {
-        var to = new Point(1, 1);
+        val to = new Point(1, 1);
         // each of the four border segments meeting at the corner between (0,0) and (1,1)
-        var blockers = new Object[][]{
+        val blockers = new Object[][]{
                 {ORIGIN, E}, {ORIGIN, S}, {to, N}, {to, W}
         };
-        for (var blocker : blockers) {
-            var map = TestMaps.of("..", "..");
+        for (val blocker : blockers) {
+            val map = TestMaps.of("..", "..");
             map.setEdge((Point) blocker[0], (Direction) blocker[1], Edge.WALL);
             assertFalse(map.canStep(ORIGIN, SE), "blocked by " + blocker[0] + " " + blocker[1]);
         }
 
-        var map = TestMaps.of("..", "..");
+        val map = TestMaps.of("..", "..");
         map.setEdge(to, E, Edge.WALL);
         map.setEdge(to, S, Edge.WALL);
         assertTrue(map.canStep(ORIGIN, SE), "edges away from the corner don't block");
@@ -106,16 +107,16 @@ class GameMapTest {
 
     @Test
     void stepCostDoublesForTerrainAndDiagonal() {
-        var map = TestMaps.of(".d", "lp");
+        val map = TestMaps.of(".d", "lp");
         assertEquals(OptionalInt.of(2), map.stepCost(ORIGIN, E), "orthogonal onto difficult");
         assertEquals(OptionalInt.of(2), map.stepCost(ORIGIN, S), "orthogonal onto low object");
         assertEquals(OptionalInt.of(2), map.stepCost(ORIGIN, SE), "diagonal onto pitfall");
         assertEquals(OptionalInt.of(1), map.stepCost(new Point(1, 0), S), "orthogonal onto pitfall");
         assertEquals(OptionalInt.of(2), map.stepCost(new Point(1, 1), NW), "diagonal onto free");
 
-        var difficult = TestMaps.of("..", ".d");
+        val difficult = TestMaps.of("..", ".d");
         assertEquals(OptionalInt.of(4), difficult.stepCost(ORIGIN, SE), "diagonal onto difficult");
-        var low = TestMaps.of("..", ".l");
+        val low = TestMaps.of("..", ".l");
         assertEquals(OptionalInt.of(4), low.stepCost(ORIGIN, SE), "diagonal onto low object");
     }
 }

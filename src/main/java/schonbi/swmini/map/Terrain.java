@@ -1,10 +1,14 @@
 package schonbi.swmini.map;
 
+import lombok.RequiredArgsConstructor;
+import lombok.val;
+
 import java.awt.Color;
 
 /**
  * Terrain of a single tile.
  */
+@RequiredArgsConstructor
 public enum Terrain {
     FREE('.', null, 1, true),
     LOW_OBJECT('l', Color.GREEN, 2, true),
@@ -20,13 +24,6 @@ public enum Terrain {
     /** Whether a character may enter this tile at all. */
     public final boolean passable;
 
-    Terrain(char code, Color color, int cost, boolean passable) {
-        this.code = code;
-        this.color = color;
-        this.cost = cost;
-        this.passable = passable;
-    }
-
     /**
      * Whether a character may continue moving after entering this tile.
      * A pitfall may be entered, but only as the last tile of a move.
@@ -36,7 +33,7 @@ public enum Terrain {
     }
 
     public static Terrain fromCode(char code) {
-        for (var terrain : values()) {
+        for (val terrain : values()) {
             if (terrain.code == code) {
                 return terrain;
             }

@@ -1,5 +1,6 @@
 package schonbi.swmini.data;
 
+import lombok.val;
 import org.junit.jupiter.api.Test;
 import schonbi.swmini.map.Edge;
 import schonbi.swmini.map.Point;
@@ -15,7 +16,7 @@ class MapIOTest {
 
     @Test
     void roundTrip() {
-        var map = MapGenerator.generate(12, 7, new Random(1));
+        val map = MapGenerator.generate(12, 7, new Random(1));
         // include boundary edges on the bottom and right side
         map.setEdge(new Point(11, 6), E, Edge.WALL);
         map.setEdge(new Point(3, 6), S, Edge.door(true));
@@ -25,7 +26,7 @@ class MapIOTest {
 
     @Test
     void readsTilesAndNormalizesEdgeSides() {
-        var map = MapIO.fromJson("""
+        val map = MapIO.fromJson("""
                 {"width": 3, "height": 2,
                  "tiles": ["..#", "lpd"],
                  "edges": [

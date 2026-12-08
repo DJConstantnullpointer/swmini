@@ -1,5 +1,10 @@
 package schonbi.swmini.map;
 
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.experimental.Accessors;
+import lombok.val;
+
 import java.util.Arrays;
 import java.util.Objects;
 import java.util.OptionalInt;
@@ -11,9 +16,14 @@ import java.util.OptionalInt;
  * Every border is stored exactly once, so both neighbouring tiles always agree on it:
  * {@code hEdges[y][x]} is the top border of tile (x, y), {@code vEdges[y][x]} its left border.
  */
+@EqualsAndHashCode
 public final class GameMap {
 
+    @Getter
+    @Accessors(fluent = true)
     private final int width;
+    @Getter
+    @Accessors(fluent = true)
     private final int height;
     private final Terrain[][] tiles;
     private final Edge[][] hEdges;
@@ -29,23 +39,15 @@ public final class GameMap {
         this.tiles = new Terrain[height][width];
         this.hEdges = new Edge[height + 1][width];
         this.vEdges = new Edge[height][width + 1];
-        for (var row : tiles) {
+        for (val row : tiles) {
             Arrays.fill(row, Terrain.FREE);
         }
-        for (var row : hEdges) {
+        for (val row : hEdges) {
             Arrays.fill(row, Edge.NONE);
         }
-        for (var row : vEdges) {
+        for (val row : vEdges) {
             Arrays.fill(row, Edge.NONE);
         }
-    }
-
-    public int width() {
-        return width;
-    }
-
-    public int height() {
-        return height;
     }
 
     public boolean inBounds(Point p) {
@@ -93,7 +95,7 @@ public final class GameMap {
      * @return true if there was a door on that side, false if nothing changed
      */
     public boolean toggleDoor(Point p, Direction side) {
-        var edge = edge(p, side);
+        val edge = edge(p, side);
         if (!edge.isDoor()) {
             return false;
         }
@@ -112,17 +114,17 @@ public final class GameMap {
      * This does not apply the pitfall rule (a pitfall cannot be left); that is up to the pathfinder.
      */
     public boolean canStep(Point from, Direction d) {
-        var to = from.step(d);
+        val to = from.step(d);
         if (!inBounds(from) || !inBounds(to) || !terrain(to).passable) {
             return false;
         }
         if (!d.isDiagonal()) {
             return !edge(from, d).blocks();
         }
-        var h = d.horizontal();
-        var v = d.vertical();
-        var sideH = from.step(h);
-        var sideV = from.step(v);
+        val h = d.horizontal();
+        val v = d.vertical();
+        val sideH = from.step(h);
+        val sideV = from.step(v);
         if (terrain(sideH) == Terrain.WALL || terrain(sideV) == Terrain.WALL) {
             return false;
         }
@@ -147,21 +149,5 @@ public final class GameMap {
         if (!inBounds(p)) {
             throw new IndexOutOfBoundsException("Point " + p + " outside of " + width + "x" + height + " map");
         }
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        return o instanceof GameMap other
-                && width == other.width
-                && height == other.height
-                && Arrays.deepEquals(tiles, other.tiles)
-                && Arrays.deepEquals(hEdges, other.hEdges)
-                && Arrays.deepEquals(vEdges, other.vEdges);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(width, height, Arrays.deepHashCode(tiles),
-                Arrays.deepHashCode(hEdges), Arrays.deepHashCode(vEdges));
     }
 }

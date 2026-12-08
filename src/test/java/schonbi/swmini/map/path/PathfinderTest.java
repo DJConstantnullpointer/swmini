@@ -1,5 +1,6 @@
 package schonbi.swmini.map.path;
 
+import lombok.val;
 import org.junit.jupiter.api.Test;
 import schonbi.swmini.map.Edge;
 import schonbi.swmini.map.Point;
@@ -20,16 +21,16 @@ class PathfinderTest {
 
     @Test
     void straightPath() {
-        var map = TestMaps.of(".....");
-        var path = Pathfinder.findPath(map, p(0, 0), p(4, 0)).orElseThrow();
+        val map = TestMaps.of(".....");
+        val path = Pathfinder.findPath(map, p(0, 0), p(4, 0)).orElseThrow();
         assertEquals(4, path.cost());
         assertEquals(List.of(p(0, 0), p(1, 0), p(2, 0), p(3, 0), p(4, 0)), path.steps());
     }
 
     @Test
     void startEqualsTarget() {
-        var map = TestMaps.of("..");
-        var path = Pathfinder.findPath(map, p(0, 0), p(0, 0)).orElseThrow();
+        val map = TestMaps.of("..");
+        val path = Pathfinder.findPath(map, p(0, 0), p(0, 0)).orElseThrow();
         assertEquals(0, path.cost());
         assertEquals(List.of(p(0, 0)), path.steps());
     }
@@ -50,11 +51,11 @@ class PathfinderTest {
 
     @Test
     void routesAroundWallsWithoutCuttingCorners() {
-        var map = TestMaps.of(
+        val map = TestMaps.of(
                 ".#.",
                 ".#.",
                 "...");
-        var path = Pathfinder.findPath(map, p(0, 0), p(2, 0)).orElseThrow();
+        val path = Pathfinder.findPath(map, p(0, 0), p(2, 0)).orElseThrow();
         // diagonals next to the wall tile are not allowed, so: down 2, right 2, up 2
         assertEquals(6, path.cost());
         assertTrue(path.steps().stream().noneMatch(s -> map.terrain(s) == Terrain.WALL));
@@ -62,13 +63,13 @@ class PathfinderTest {
 
     @Test
     void closedDoorBlocksAndOpeningItShortensThePath() {
-        var map = TestMaps.of("..", "..");
+        val map = TestMaps.of("..", "..");
         map.setEdge(p(0, 0), E, Edge.WALL);
         map.setEdge(p(0, 1), E, Edge.door(false));
         assertTrue(Pathfinder.findPath(map, p(0, 0), p(1, 0)).isEmpty());
 
         map.toggleDoor(p(0, 1), E);
-        var path = Pathfinder.findPath(map, p(0, 0), p(1, 0)).orElseThrow();
+        val path = Pathfinder.findPath(map, p(0, 0), p(1, 0)).orElseThrow();
         // down, through the open door, up; diagonals touch the wall corner
         assertEquals(3, path.cost());
         assertEquals(List.of(p(0, 0), p(0, 1), p(1, 1), p(1, 0)), path.steps());
@@ -76,7 +77,7 @@ class PathfinderTest {
 
     @Test
     void pitfallCanBeTargetButNotPassedThrough() {
-        var map = TestMaps.of(".p.");
+        val map = TestMaps.of(".p.");
         assertEquals(1, Pathfinder.findPath(map, p(0, 0), p(1, 0)).orElseThrow().cost());
         assertTrue(Pathfinder.findPath(map, p(0, 0), p(2, 0)).isEmpty());
         assertEquals(Set.of(p(0, 0), p(1, 0)), Pathfinder.reachable(map, p(0, 0), 10).keySet());
@@ -84,17 +85,17 @@ class PathfinderTest {
 
     @Test
     void pitfallAvoidedWhenDetourExists() {
-        var map = TestMaps.of(
+        val map = TestMaps.of(
                 ".p.",
                 "...");
-        var path = Pathfinder.findPath(map, p(0, 0), p(2, 0)).orElseThrow();
+        val path = Pathfinder.findPath(map, p(0, 0), p(2, 0)).orElseThrow();
         assertFalse(path.steps().contains(p(1, 0)));
         assertEquals(4, path.cost());
     }
 
     @Test
     void canLeaveStartingPitfall() {
-        var map = TestMaps.of(".p.");
+        val map = TestMaps.of(".p.");
         assertEquals(1, Pathfinder.findPath(map, p(1, 0), p(2, 0)).orElseThrow().cost());
     }
 
@@ -107,8 +108,8 @@ class PathfinderTest {
 
     @Test
     void reachableRespectsBudget() {
-        var map = TestMaps.of("..d..");
-        var reachable = Pathfinder.reachable(map, p(0, 0), 3);
+        val map = TestMaps.of("..d..");
+        val reachable = Pathfinder.reachable(map, p(0, 0), 3);
         assertEquals(Set.of(p(0, 0), p(1, 0), p(2, 0)), reachable.keySet());
         assertEquals(0, reachable.get(p(0, 0)));
         assertEquals(3, reachable.get(p(2, 0)));

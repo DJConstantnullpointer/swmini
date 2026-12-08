@@ -1,5 +1,6 @@
 package schonbi.swmini.misc;
 
+import lombok.val;
 import schonbi.swmini.data.MapIO;
 import schonbi.swmini.map.Direction;
 import schonbi.swmini.map.Edge;
@@ -27,12 +28,12 @@ public class MapGenerator {
     }
 
     public static GameMap generate(int width, int height, Random r) {
-        var map = new GameMap(width, height);
+        val map = new GameMap(width, height);
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
-                var p = new Point(x, y);
+                val p = new Point(x, y);
                 map.setTerrain(p, randomTerrain(r));
-                for (var side : new Direction[]{Direction.N, Direction.W}) {
+                for (val side : new Direction[]{Direction.N, Direction.W}) {
                     map.setEdge(p, side, randomEdge(r));
                 }
             }
@@ -41,7 +42,7 @@ public class MapGenerator {
     }
 
     private static Terrain randomTerrain(Random r) {
-        var n = r.nextInt(100);
+        val n = r.nextInt(100);
         if (n < 70) return Terrain.FREE;
         if (n < 78) return Terrain.LOW_OBJECT;
         if (n < 86) return Terrain.DIFFICULT;
@@ -50,7 +51,7 @@ public class MapGenerator {
     }
 
     private static Edge randomEdge(Random r) {
-        var n = r.nextInt(100);
+        val n = r.nextInt(100);
         if (n < 8) return Edge.WALL;
         if (n < 10) return Edge.door(false);
         if (n < 12) return Edge.door(true);

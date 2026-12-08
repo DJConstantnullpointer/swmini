@@ -1,5 +1,6 @@
 package schonbi.swmini.draw;
 
+import lombok.val;
 import schonbi.swmini.data.MapIO;
 import schonbi.swmini.map.GameMap;
 import schonbi.swmini.map.Point;
@@ -45,7 +46,7 @@ public class Screen extends JPanel {
     }
 
     private static GameMap loadMap() {
-        try (var in = Screen.class.getResourceAsStream(MAP_RESOURCE)) {
+        try (val in = Screen.class.getResourceAsStream(MAP_RESOURCE)) {
             if (in == null) {
                 throw new IllegalStateException("Map resource not found: " + MAP_RESOURCE);
             }

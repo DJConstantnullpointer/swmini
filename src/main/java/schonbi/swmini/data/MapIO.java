@@ -1,5 +1,6 @@
 package schonbi.swmini.data;
 
+import lombok.val;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -62,17 +63,17 @@ public final class MapIO {
 
     public static GameMap fromJson(String text) {
         try {
-            var json = new JSONObject(text);
-            var width = json.getInt(WIDTH);
-            var height = json.getInt(HEIGHT);
-            var map = new GameMap(width, height);
+            val json = new JSONObject(text);
+            val width = json.getInt(WIDTH);
+            val height = json.getInt(HEIGHT);
+            val map = new GameMap(width, height);
 
-            var rows = json.getJSONArray(TILES);
+            val rows = json.getJSONArray(TILES);
             if (rows.length() != height) {
                 throw new IllegalArgumentException("Expected " + height + " tile rows, got " + rows.length());
             }
             for (int y = 0; y < height; y++) {
-                var row = rows.getString(y);
+                val row = rows.getString(y);
                 if (row.length() != width) {
                     throw new IllegalArgumentException(
                             "Tile row " + y + " has length " + row.length() + ", expected " + width);
@@ -82,7 +83,7 @@ public final class MapIO {
                 }
             }
 
-            var edges = json.optJSONArray(EDGES);
+            val edges = json.optJSONArray(EDGES);
             for (int i = 0; edges != null && i < edges.length(); i++) {
                 readEdge(map, edges.getJSONObject(i), i);
             }
@@ -93,27 +94,27 @@ public final class MapIO {
     }
 
     private static void readEdge(GameMap map, JSONObject json, int index) {
-        var p = new Point(json.getInt(X), json.getInt(Y));
+        val p = new Point(json.getInt(X), json.getInt(Y));
         if (!map.inBounds(p)) {
             throw new IllegalArgumentException("Edge " + index + " lies on tile " + p + " outside the map");
         }
-        var side = Direction.valueOf(json.getString(SIDE));
+        val side = Direction.valueOf(json.getString(SIDE));
         if (!Direction.CARDINALS.contains(side)) {
             throw new IllegalArgumentException("Edge " + index + " has invalid side " + side);
         }
-        var type = EdgeType.valueOf(json.getString(TYPE));
-        var edge = new Edge(type, json.optBoolean(OPEN, false));
+        val type = EdgeType.valueOf(json.getString(TYPE));
+        val edge = new Edge(type, json.optBoolean(OPEN, false));
         map.setEdge(p, side, edge);
     }
 
     public static String toJson(GameMap map) {
-        var json = new JSONObject();
+        val json = new JSONObject();
         json.put(WIDTH, map.width());
         json.put(HEIGHT, map.height());
 
-        var rows = new JSONArray();
+        val rows = new JSONArray();
         for (int y = 0; y < map.height(); y++) {
-            var row = new StringBuilder(map.width());
+            val row = new StringBuilder(map.width());
             for (int x = 0; x < map.width(); x++) {
                 row.append(map.terrain(new Point(x, y)).code);
             }
@@ -121,10 +122,10 @@ public final class MapIO {
         }
         json.put(TILES, rows);
 
-        var edges = new JSONArray();
+        val edges = new JSONArray();
         for (int y = 0; y < map.height(); y++) {
             for (int x = 0; x < map.width(); x++) {
-                var p = new Point(x, y);
+                val p = new Point(x, y);
                 writeEdge(edges, map, p, Direction.N);
                 writeEdge(edges, map, p, Direction.W);
                 if (y == map.height() - 1) {
@@ -140,11 +141,11 @@ public final class MapIO {
     }
 
     private static void writeEdge(JSONArray edges, GameMap map, Point p, Direction side) {
-        var edge = map.edge(p, side);
+        val edge = map.edge(p, side);
         if (edge.type() == EdgeType.NONE) {
             return;
         }
-        var json = new JSONObject();
+        val json = new JSONObject();
         json.put(X, p.x());
         json.put(Y, p.y());
         json.put(SIDE, side.name());

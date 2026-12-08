@@ -1,10 +1,13 @@
 package schonbi.swmini.map;
 
+import lombok.RequiredArgsConstructor;
+
 import java.util.List;
 
 /**
  * The eight movement directions. Screen coordinates: y grows downwards, so N is dy = -1.
  */
+@RequiredArgsConstructor
 public enum Direction {
     N(0, -1),
     NE(1, -1),
@@ -20,11 +23,6 @@ public enum Direction {
 
     public final int dx;
     public final int dy;
-
-    Direction(int dx, int dy) {
-        this.dx = dx;
-        this.dy = dy;
-    }
 
     public boolean isDiagonal() {
         return dx != 0 && dy != 0;

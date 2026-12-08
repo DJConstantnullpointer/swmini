@@ -1,5 +1,8 @@
 package schonbi.swmini.draw;
 
+import lombok.RequiredArgsConstructor;
+import lombok.Setter;
+import lombok.val;
 import schonbi.swmini.map.Direction;
 import schonbi.swmini.map.Edge;
 import schonbi.swmini.map.EdgeType;
@@ -19,6 +22,7 @@ import java.util.Optional;
  * Draws a {@link GameMap}: terrain fill, grid outline per tile, walls and doors on borders,
  * plus optional debug overlays (reachable tiles, a path).
  */
+@RequiredArgsConstructor
 public final class MapRenderer implements Drawable {
 
     /** A tile side, used to address a border by pixel position. */
@@ -34,14 +38,15 @@ public final class MapRenderer implements Drawable {
 
     private final GameMap map;
     private final int tileSize;
+    /** Tiles to highlight as reachable, or null for none. */
+    @Setter
     private Map<Point, Integer> reachable;
+    /** Path to draw, or null for none. */
+    @Setter
     private Path path;
+    /** Tile to mark (e.g. the selected start), or null for none. */
+    @Setter
     private Point marker;
-
-    public MapRenderer(GameMap map, int tileSize) {
-        this.map = map;
-        this.tileSize = tileSize;
-    }
 
     public int pixelWidth() {
         return map.width() * tileSize + 1;
@@ -51,21 +56,9 @@ public final class MapRenderer implements Drawable {
         return map.height() * tileSize + 1;
     }
 
-    public void setReachable(Map<Point, Integer> reachable) {
-        this.reachable = reachable;
-    }
-
-    public void setPath(Path path) {
-        this.path = path;
-    }
-
-    public void setMarker(Point marker) {
-        this.marker = marker;
-    }
-
     /** The tile under a pixel, if any. */
     public Optional<Point> tileAt(int px, int py) {
-        var p = new Point(Math.floorDiv(px, tileSize), Math.floorDiv(py, tileSize));
+        val p = new Point(Math.floorDiv(px, tileSize), Math.floorDiv(py, tileSize));
         return map.inBounds(p) ? Optional.of(p) : Optional.empty();
     }
 
@@ -89,7 +82,7 @@ public final class MapRenderer implements Drawable {
 
     @Override
     public void draw(Graphics graphics) {
-        var g = (Graphics2D) graphics.create();
+        val g = (Graphics2D) graphics.create();
         try {
             g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             drawReachable(g);
@@ -109,7 +102,7 @@ public final class MapRenderer implements Drawable {
      * so the lines stay crisp single pixels.
      */
     private void drawTiles(Graphics2D g) {
-        var antialiasing = g.getRenderingHint(RenderingHints.KEY_ANTIALIASING);
+        val antialiasing = g.getRenderingHint(RenderingHints.KEY_ANTIALIASING);
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF);
         g.setStroke(new BasicStroke(1f));
         g.setColor(GRID);
@@ -120,7 +113,7 @@ public final class MapRenderer implements Drawable {
         }
         for (int y = 0; y < map.height(); y++) {
             for (int x = 0; x < map.width(); x++) {
-                var color = map.terrain(new Point(x, y)).color;
+                val color = map.terrain(new Point(x, y)).color;
                 if (color == null) {
                     continue;
                 }
@@ -136,7 +129,7 @@ public final class MapRenderer implements Drawable {
             return;
         }
         g.setColor(REACHABLE);
-        for (var p : reachable.keySet()) {
+        for (val p : reachable.keySet()) {
             g.fillRect(p.x() * tileSize + 1, p.y() * tileSize + 1, tileSize - 1, tileSize - 1);
         }
     }
@@ -145,7 +138,7 @@ public final class MapRenderer implements Drawable {
         g.setStroke(new BasicStroke(EDGE_WIDTH, BasicStroke.CAP_SQUARE, BasicStroke.JOIN_MITER));
         for (int y = 0; y < map.height(); y++) {
             for (int x = 0; x < map.width(); x++) {
-                var p = new Point(x, y);
+                val p = new Point(x, y);
                 drawEdge(g, p, Direction.N);
                 drawEdge(g, p, Direction.W);
                 if (y == map.height() - 1) {
@@ -195,13 +188,13 @@ public final class MapRenderer implements Drawable {
         }
         g.setColor(PATH);
         g.setStroke(new BasicStroke(3f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        var steps = path.steps();
+        val steps = path.steps();
         for (int i = 1; i < steps.size(); i++) {
-            var a = steps.get(i - 1);
-            var b = steps.get(i);
+            val a = steps.get(i - 1);
+            val b = steps.get(i);
             g.drawLine(center(a.x()), center(a.y()), center(b.x()), center(b.y()));
         }
-        var end = path.end();
+        val end = path.end();
         g.drawString(String.valueOf(path.cost()), end.x() * tileSize + 3, end.y() * tileSize + tileSize - 4);
     }
 
